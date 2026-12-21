@@ -1,39 +1,340 @@
-.policy-heading {
-  min-height: 0;
-  border-top: 0;
-  border-bottom: 1px solid var(--stroke);
+.policy-masthead {
+  overflow: hidden;
   background: var(--stage);
+  border-bottom: 1px solid var(--stroke);
 }
-.policy-heading .wrap {
+.policy-masthead .policy-journal {
+  position: relative;
   width: min(100% - 2 * var(--gutter), 70rem);
   margin-inline: auto;
-  padding-block: clamp(44px, 5vw, 72px);
+  min-height: clamp(255px, 24vw, 355px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 56px);
+  padding-block: clamp(36px, 4.2vw, 56px);
 }
-.policy-heading .illustration::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--stage) 0%,
-    color-mix(in srgb, var(--stage) 88%, transparent) 38%,
-    color-mix(in srgb, var(--stage) 25%, transparent) 62%,
-    transparent 82%
-  );
-}
-.policy-heading .print {
-  background-size: cover;
+.policy-heading {
+  position: relative;
+  z-index: 2;
+  max-width: 38rem;
 }
 .policy-heading h1 {
-  font-size: clamp(3rem, 6.2vw, 5.75rem);
-  line-height: 1.04;
+  font-size: clamp(3.15rem, 6.6vw, 6.1rem);
+  line-height: 1.03;
   letter-spacing: -0.045em;
 }
 .policy-heading p {
   margin-top: 14px;
   font-size: clamp(1rem, 1.45vw, 1.25rem);
-  color: color-mix(in srgb, var(--ink) 72%, var(--gray));
+  color: var(--gray);
+  line-height: 1.45;
 }
+.policy-heading p time {
+  color: var(--ink);
+  font-weight: 500;
+}
+.policy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--orange) 11%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--orange) 36%, var(--stroke));
+}
+.policy-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--orange) 55%, transparent);
+}
+
+/* Machined Brass Vault Seal centerpiece */
+.vault-wrap {
+  position: relative;
+  flex: none;
+  width: clamp(210px, 23vw, 290px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin-right: clamp(0px, 2.5vw, 32px);
+}
+.vault {
+  --detent: 0deg;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transform: perspective(700px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.25, 1);
+  background: radial-gradient(
+    circle at 38% 30%,
+    color-mix(in srgb, var(--orange) 10%, transparent) 0%,
+    transparent 62%
+  );
+}
+.vault:active {
+  transform: perspective(700px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(0.965);
+}
+.vault:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 8px;
+  border-radius: 50%;
+}
+.vault-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+.vault-ring-outer,
+.vault-ring-inner,
+.vault-core-dial,
+.vault-shackle,
+.vault-wave {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+}
+.vault-ticks line {
+  stroke: var(--stroke);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.vault-ticks line.major {
+  stroke: var(--orange);
+  stroke-width: 2.1;
+}
+.vault-arc-track {
+  stroke: color-mix(in srgb, var(--stroke) 85%, transparent);
+  stroke-width: 1.25;
+}
+.vault-arc-brass {
+  stroke: var(--orange);
+  stroke-width: 3.1;
+  stroke-linecap: round;
+}
+.vault-arc-subtle {
+  stroke: color-mix(in srgb, var(--orange) 42%, var(--stroke));
+  stroke-width: 1.4;
+  stroke-dasharray: 4 7;
+}
+.vault-dial-shadow {
+  fill: #0006;
+}
+.vault-dial-face {
+  fill: url(#dialMetalDark);
+  stroke: color-mix(in srgb, var(--orange) 62%, #3a3b3f);
+  stroke-width: 2;
+}
+.vault-grooves {
+  stroke: #ffffff1f;
+  stroke-width: 1;
+}
+.vault-core-detent {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+  transform: rotate(var(--detent));
+  transition: transform 680ms cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+.vault-detent-notch {
+  stroke: var(--orange);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.vault-shield-bg {
+  fill: color-mix(in srgb, var(--orange) 16%, #141517);
+  stroke: var(--orange);
+  stroke-width: 2;
+}
+.vault-lock-body {
+  fill: url(#brassGrad);
+}
+.vault-lock-hole {
+  fill: #141005;
+}
+.vault-shackle {
+  stroke: url(#brassGrad);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vault-wave {
+  stroke: var(--orange);
+  stroke-width: 1.3;
+  opacity: 0;
+}
+.vault-wave-click {
+  stroke: var(--orange);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+}
+
+/* Light mode metallic dial treatment */
+[data-theme="light"] .vault-dial-shadow {
+  fill: #18181518;
+}
+[data-theme="light"] .vault-dial-face {
+  fill: url(#dialMetalLight);
+  stroke: color-mix(in srgb, var(--orange) 60%, #c4c0b1);
+}
+[data-theme="light"] .vault-grooves {
+  stroke: #18181520;
+}
+[data-theme="light"] .vault-shield-bg {
+  fill: color-mix(in srgb, var(--orange) 14%, #faf9f4);
+}
+[data-theme="light"] .vault-lock-body {
+  fill: var(--orange);
+}
+[data-theme="light"] .vault-shackle {
+  stroke: var(--orange);
+}
+[data-theme="light"] .vault-lock-hole {
+  fill: #faf9f4;
+}
+
+/* Ambient + intro + interactive motion */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) .policy-badge-dot {
+    animation: seal-pulse 2.6s ease-out infinite;
+  }
+  html:not([data-paused]) .vault-ring-outer {
+    animation: dial-cw 64s linear infinite;
+  }
+  html:not([data-paused]) .vault-ring-inner {
+    animation: dial-ccw 44s linear infinite;
+  }
+  html:not([data-paused]) .vault-wave-1 {
+    animation: radar-wave 4.2s ease-out infinite;
+  }
+  html:not([data-paused]) .vault-wave-2 {
+    animation: radar-wave 4.2s ease-out 2.1s infinite;
+  }
+  [data-intro] .vault-wrap {
+    animation: vault-enter 0.9s cubic-bezier(0.2, 0.85, 0.25, 1) backwards;
+  }
+  [data-intro] .vault-shackle {
+    animation: shackle-lock 1.05s cubic-bezier(0.22, 1.28, 0.36, 1) 0.15s backwards;
+  }
+  .vault.locked-click .vault-shackle {
+    animation: shackle-click 0.52s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  .vault.locked-click .vault-wave-click {
+    animation: click-burst 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .vault:hover .vault-shield-bg {
+    fill: color-mix(in srgb, var(--orange) 20%, #191a1d);
+  }
+  [data-theme="light"] .vault:hover .vault-shield-bg {
+    fill: color-mix(in srgb, var(--orange) 20%, #faf9f4);
+  }
+  @keyframes dial-cw {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes dial-ccw {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+  @keyframes radar-wave {
+    0% {
+      transform: scale(0.56);
+      opacity: 0.42;
+    }
+    70% {
+      opacity: 0.08;
+    }
+    100% {
+      transform: scale(1.06);
+      opacity: 0;
+    }
+  }
+  @keyframes click-burst {
+    0% {
+      transform: scale(0.45);
+      opacity: 0.85;
+    }
+    100% {
+      transform: scale(1.12);
+      opacity: 0;
+    }
+  }
+  @keyframes seal-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--orange) 52%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 7px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  @keyframes vault-enter {
+    from {
+      transform: scale(0.92) rotate(-14deg);
+    }
+  }
+  @keyframes shackle-lock {
+    0% {
+      transform: translateY(-6px);
+    }
+    55% {
+      transform: translateY(-5px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @keyframes shackle-click {
+    0% {
+      transform: translateY(0);
+    }
+    35% {
+      transform: translateY(-6px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+}
+
+.vault-hint {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--gray);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--ease);
+  pointer-events: none;
+}
+.vault-wrap:hover .vault-hint,
+.vault:focus-visible + .vault-hint {
+  opacity: 0.9;
+}
+
+/* Content layout */
 .policy {
   display: grid;
   grid-template-columns: 23% minmax(0, 1fr);
@@ -67,6 +368,11 @@
 .policy nav a:hover,
 .policy nav a:focus-visible {
   color: var(--ink);
+  border-left-color: color-mix(in srgb, var(--orange) 55%, var(--stroke));
+}
+.policy nav a[aria-current="location"] {
+  color: var(--ink);
+  font-weight: 600;
   border-left-color: var(--orange);
 }
 .policy article {
@@ -151,6 +457,13 @@ footer {
   border-top: 1px solid var(--stroke);
 }
 @media (max-width: 960px) {
+  .policy-masthead .policy-journal {
+    min-height: 230px;
+  }
+  .vault-wrap {
+    width: clamp(180px, 24vw, 225px);
+    margin-right: 0;
+  }
   .policy {
     grid-template-columns: 24% minmax(0, 1fr);
     gap: 5%;
@@ -160,22 +473,24 @@ footer {
   }
 }
 @media (max-width: 760px) {
-  .policy-heading .wrap {
-    padding: 36px 0 28px;
-    text-align: left;
+  .policy-masthead .policy-journal {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 36px 40px;
+    gap: 24px;
   }
   .policy-heading h1 {
-    font-size: clamp(2.5rem, 11vw, 3.75rem);
+    font-size: clamp(2.65rem, 11.5vw, 3.85rem);
   }
   .policy-heading p {
     margin-top: 10px;
   }
-  .policy-heading .illustration {
-    margin-top: 0;
-    aspect-ratio: 4.4;
+  .vault-wrap {
+    width: 170px;
+    align-self: center;
   }
-  .policy-heading .illustration::after {
-    content: none;
+  .vault-hint {
+    display: none;
   }
   .policy {
     display: block;
@@ -185,7 +500,7 @@ footer {
     display: flex;
     align-items: center;
     top: 0;
-    z-index: 1;
+    z-index: 2;
     background: var(--paper);
     overflow-x: auto;
     gap: 18px;
@@ -199,8 +514,12 @@ footer {
   }
   .policy nav a {
     border-left: 0;
-    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+    padding: 4px 0 6px;
     font-size: 0.9rem;
+  }
+  .policy nav a[aria-current="location"] {
+    border-bottom-color: var(--orange);
   }
   .policy section {
     scroll-margin-top: 64px;

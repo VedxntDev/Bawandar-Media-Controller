@@ -49,8 +49,9 @@
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css?v=5" />
-    <link rel="stylesheet" href="privacy.css?v=3" />
+    <link rel="stylesheet" href="privacy.css?v=4" />
     <script src="site.js?v=3" defer></script>
+    <script src="privacy.js?v=1" defer></script>
   </head>
   <body id="top">
     <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -129,11 +130,95 @@
       </div>
     </header>
     <main id="main">
-      <div class="scene ending policy-heading">
-        <div class="illustration" aria-hidden="true"><div class="print"></div></div>
-        <div class="wrap">
-          <h1>Privacy Policy<span class="dot" aria-hidden="true">.</span></h1>
-          <p>Last updated <time datetime="2026-12-22">December 22, 2026</time></p>
+      <div class="policy-masthead">
+        <div class="policy-journal">
+          <div class="policy-heading">
+            <h1>Privacy Policy<span class="dot" aria-hidden="true">.</span></h1>
+            <p>
+              Last updated <time datetime="2026-12-22">December 22, 2026</time>. Built to stay strictly
+              inside your browser.
+            </p>
+            <div class="policy-badge" aria-label="Zero data transmitted, 100% local processing">
+              <span class="policy-badge-dot" aria-hidden="true"></span>
+              Zero telemetry · 100% local
+            </div>
+          </div>
+          <div class="vault-wrap">
+            <button
+              type="button"
+              class="vault"
+              aria-label="Interactive local privacy seal. Press to turn the dial and re-lock."
+            >
+              <svg class="vault-svg" viewBox="0 0 300 300" aria-hidden="true">
+                <defs>
+                  <radialGradient id="dialMetalDark" cx="38%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#3a3c40" />
+                    <stop offset="52%" stop-color="#191a1d" />
+                    <stop offset="100%" stop-color="#0b0c0d" />
+                  </radialGradient>
+                  <radialGradient id="dialMetalLight" cx="38%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#fbfaf5" />
+                    <stop offset="60%" stop-color="#ebe8de" />
+                    <stop offset="100%" stop-color="#d5d1c4" />
+                  </radialGradient>
+                  <radialGradient id="dialSheen" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#cca452" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#cca452" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#e7cd8f" />
+                    <stop offset="52%" stop-color="#cca452" />
+                    <stop offset="100%" stop-color="#8c661a" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Expanding radar/shield waves -->
+                <circle class="vault-wave vault-wave-1" cx="150" cy="150" r="134" />
+                <circle class="vault-wave vault-wave-2" cx="150" cy="150" r="134" />
+                <circle class="vault-wave-click" cx="150" cy="150" r="132" />
+
+                <!-- Outer calibrated tick bezel (slow CW rotation) -->
+                <g class="vault-ring-outer">
+                  <circle class="vault-arc-track" cx="150" cy="150" r="136" />
+                  <g class="vault-ticks" id="vault-ticks"></g>
+                </g>
+
+                <!-- Middle slotted brass locking ring (slow CCW rotation) -->
+                <g class="vault-ring-inner">
+                  <circle class="vault-arc-subtle" cx="150" cy="150" r="110" />
+                  <path class="vault-arc-brass" d="M150 40 A110 110 0 0 1 245 95" />
+                  <path class="vault-arc-brass" d="M245 205 A110 110 0 0 1 150 260" />
+                  <path class="vault-arc-brass" d="M55 205 A110 110 0 0 1 55 95" />
+                </g>
+
+                <!-- Machined metallic dial face -->
+                <circle class="vault-dial-shadow" cx="150" cy="154" r="90" />
+                <circle class="vault-dial-face" cx="150" cy="150" r="88" />
+                <circle cx="150" cy="150" r="88" fill="url(#dialSheen)" />
+                <circle class="vault-grooves" cx="150" cy="150" r="80" />
+                <circle class="vault-grooves" cx="150" cy="150" r="71" />
+                <circle class="vault-grooves" cx="150" cy="150" r="62" />
+
+                <!-- Clickable detent notch ring -->
+                <g class="vault-core-detent">
+                  <line class="vault-detent-notch" x1="150" y1="64" x2="150" y2="75" />
+                  <line class="vault-detent-notch" x1="150" y1="225" x2="150" y2="236" opacity="0.55" />
+                  <line class="vault-detent-notch" x1="64" y1="150" x2="75" y2="150" opacity="0.55" />
+                  <line class="vault-detent-notch" x1="225" y1="150" x2="236" y2="150" opacity="0.55" />
+                </g>
+
+                <!-- Central brass shield + animated padlock -->
+                <circle class="vault-shield-bg" cx="150" cy="150" r="46" />
+                <g class="vault-shackle">
+                  <path d="M138 148 V138 A12 12 0 0 1 162 138 V148" />
+                </g>
+                <rect class="vault-lock-body" x="132" y="147" width="36" height="27" rx="6" />
+                <circle class="vault-lock-hole" cx="150" cy="158" r="3.4" />
+                <path class="vault-lock-hole" d="M148.4 159.5 H151.6 L152.3 166.5 H147.7 Z" />
+              </svg>
+            </button>
+            <span class="vault-hint" aria-hidden="true">Click dial to lock</span>
+          </div>
         </div>
       </div>
       <div class="policy">
