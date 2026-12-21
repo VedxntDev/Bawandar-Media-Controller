@@ -142,7 +142,7 @@ async function inspectTabFast(tab) {
     .executeScript({
       target: { tabId: tab.id },
       world: "MAIN",
-      func: omniInspectMediaTab,
+      func: omniMedia,
     })
     .then((res) => (res && res[0] ? res[0].result : null))
     .catch(() => null);
@@ -163,6 +163,7 @@ async function inspectTabFast(tab) {
     subtitle: result.subtitle || fallback.subtitle,
     artwork: result.artwork || fallback.artwork || "",
     isPlaying: Boolean(result.isPlaying),
+    isAd: Boolean(result.isAd),
     isLive: Boolean(result.isLive),
     muted: Boolean(tab.mutedInfo && tab.mutedInfo.muted),
     currentTime: Number.isFinite(result.currentTime) ? result.currentTime : 0,
@@ -182,7 +183,7 @@ async function controlTabFast(tabId, action, value) {
       chrome.scripting.executeScript({
         target: { tabId },
         world: "MAIN",
-        func: omniControlMediaTab,
+        func: omniMedia,
         args: value === undefined ? [action] : [action, value],
       }),
       1500,
@@ -483,7 +484,12 @@ function patchCard(item) {
   if (toggleBtn.dataset.icon !== (item.isPlaying ? "pause" : "play")) {
     toggleBtn.dataset.icon = item.isPlaying ? "pause" : "play";
     toggleBtn.innerHTML = desiredIcon;
-    toggleBtn.title = item.isPlaying ? "Pause" : "Play";
+  }
+  toggleBtn.title = item.isPlaying ? "Pause" : "Play";
+
+  if (item.isFallback) {
+    toggleBtn.title = "Allow playback control on " + getHostname(item.url);
+    subEl.textContent = item.siteLabel + " · Click play/pause to allow";
   }
 
   // Progress bar (skip if user is currently dragging this card)
@@ -545,15 +551,15 @@ function updateFooter() {
   const hasResumable = pausedByBatch.some((id) => itemsById.has(id));
 
   if (playingCount > 0) {
-    statusTextEl.textContent = `${playingCount} playing • ⌥⇧P`;
+    statusTextEl.textContent = `${playingCount} playing${shortcutHint}`;
     batchBtn.textContent = "Pause All";
     batchBtn.dataset.mode = "pause";
   } else if (hasResumable) {
-    statusTextEl.textContent = `Paused • ⌥⇧P`;
+    statusTextEl.textContent = `Paused${shortcutHint}`;
     batchBtn.textContent = "Resume All";
     batchBtn.dataset.mode = "resume";
   } else {
-    statusTextEl.textContent = `${items.length} ready • ⌥⇧P`;
+    statusTextEl.textContent = `${items.length} ready${shortcutHint}`;
     batchBtn.textContent = "Resume All";
     batchBtn.dataset.mode = "resume";
   }
@@ -602,6 +608,15 @@ async function handleCardAction(tabId, action) {
     }
     removeItem(tabId);
     return;
+  }
+
+  if (action === "toggle" && item.isFallback && /^https?:/.test(item.url)) {
+    const url = new URL(item.url);
+    const origins = [url.protocol + "//" + url.hostname + "/*"];
+    const granted = await chrome.permissions.request({ origins }).catch(() => false);
+    if (!granted) return;
+    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    if (tab?.url !== item.url) return;
   }
 
   if (action === "toggle") {
@@ -763,7 +778,14 @@ function sortInitialOrder(items) {
   return items.sort((a, b) => rank(a) - rank(b));
 }
 
+let shortcutHint = "";
 async function init() {
+  chrome.runtime.sendMessage("recover").catch(() => {});
+  chrome.commands.getAll().then(commands => {
+    const key = commands.find(c => c.name === "toggle-pause-all")?.shortcut;
+    shortcutHint = key ? " • " + key : "";
+    updateFooter();
+  }).catch(() => {});
   // Fire both reads in parallel immediately on open
   const storagePromise = chrome.storage.session
     .get([

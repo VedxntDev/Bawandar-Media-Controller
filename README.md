@@ -2,6 +2,15 @@
 
 Tame the audio storm. Instant, ultra-minimal Chromium extension (Manifest V3) for managing simultaneous **Spotify Web Player**, **YouTube**, **YouTube Music**, and **HTML5** media tabs in **Dia / Chrome / Arc / Brave**.
 
+## New in 1.2
+
+- The popup follows your system theme and shows the current Pause All shortcut when assigned.
+- Right-click the toolbar icon to choose Adaptive (default), Subtle (30%), Balanced (18%) or Deep (8%). Levels cap volume and never raise a quieter starting volume.
+- YouTube player changes trigger an ad check. Opening the popup or restarting the worker also checks for saved volume on surviving music pages. A full page reload can erase the original level.
+- Site-specific metadata and controls cover Instagram, X, Apple Music, SoundCloud, Netflix and Prime Video. Skip and episode controls depend on the player exposing a usable button.
+- On other HTTP(S) sites, use the card’s play/pause button to grant access for that site. Until then, tab focus and mute still work. Calls are recognized through tab audio status.
+- [Watch the 15-second demo](docs/demo.mp4). The demo uses the extension with simulated player pages.
+
 ## Why It Opens Instantly (Zero 2-Second Lag)
 - **Stale-while-revalidate cache:** `background.js` keeps candidate media tabs pre-warmed in `chrome.storage.session`.
 - **Direct popup rendering (no service-worker cold start):** On open, `popup.js` reads cached cards + `chrome.tabs.query` in parallel and paints immediately.
@@ -13,7 +22,7 @@ Tame the audio storm. Instant, ultra-minimal Chromium extension (Manifest V3) fo
 2. Enable **Developer mode** (top-right toggle).
 3. Click **Load unpacked**.
 4. Select this folder: `~/Projects/omnimedia-controller`.
-5. Pin the circular play icon to your toolbar.
+5. Pin the Bawandar icon to your toolbar.
 
 > Already-open Spotify/YouTube tabs work immediately — no page reload required.
 
@@ -38,9 +47,17 @@ To make shortcuts work even when Dia/Chrome is unfocused:
 - **Smart auto-cleanup (no UI clutter):** Paused cards cap at the **4 most recent** (LRU; playing tabs are never capped) and auto-expire by media type — **3 hr** for Spotify/YouTube Music, **45 min** for YouTube/HTML5 videos, and **10 min** for YouTube Shorts. Any play/interaction renews the timer.
 
 ## Automatic Audio Controls (Right-Click Toolbar Icon)
-No extra buttons inside the popup — right-click the circular play icon to toggle:
+No extra buttons inside the popup — right-click the Bawandar icon to toggle:
 - **Smooth Volume Ducking** *(ON)* — Fades Spotify/YouTube Music smoothly down when another video plays (`18%` for Shorts/clips, `10%` for longer videos), remembers your exact original volume, waits `1.5s` before fading back up so swiping/seeking never pumps volume, and auto-restores when the video pauses or closes.
 - **Call Auto-Pause** *(ON)* — Pauses music during audible Google Meet / Zoom / Teams / Discord calls and resumes when the call ends.
 - **YouTube Ad Guard** *(ON)* — Skips ducking during YouTube ads.
 - **Background Autoplay Shield** *(OFF by default)* — Mutes unexpected background autoplay from non-media tabs.
 - **Restore All Volumes** — Instant one-click escape hatch if a tab ever stays quiet.
+
+## Regression tests
+
+Run from the repository root with Node.js and Playwright installed. Use `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium`, then `node tests/chromium.cjs`. Chromium loads the unpacked extension in a disposable profile. Local player fixtures exercise tab audio events, mid-roll ads, volume recovery, presets, themes and site controls. The tests also check the landing page at phone and desktop widths. Live service layouts and authenticated playback can differ.
+
+## Landing page
+
+The static site is in `docs/`. For GitHub Pages, use the `main` branch and `/docs` folder.

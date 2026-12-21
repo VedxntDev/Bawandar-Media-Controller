@@ -18,6 +18,7 @@ const OMNI_SCAN_TIMEOUT_MS = 280;
 
 const OMNI_DEFAULT_PREFS = {
   duckingEnabled: true,
+  duckLevel: 0, // Adaptive
   callAutoPauseEnabled: true,
   adGuardEnabled: true,
   autoplayShieldEnabled: false,
@@ -49,7 +50,7 @@ function isCallHost(url) {
 
 function isMusicUrl(url) {
   const site = getSiteKind(url);
-  return site === "spotify" || site === "ytmusic";
+  return site === "spotify" || site === "ytmusic" || /(^|\.)soundcloud\.com$|^music\.apple\.com$/.test(getHostname(url));
 }
 
 function getDuckTargetForTrigger(tab, item) {
@@ -195,6 +196,7 @@ const OMNI_KNOWN_HOST_PATTERNS = [
   "music.youtube.com",
   "youtube.com",
   "soundcloud.com",
+  "instagram.com", "x.com", "twitter.com",
   "twitch.tv",
   "open.tidal.com",
   "music.apple.com",
@@ -326,415 +328,453 @@ function withTimeout(promise, ms, fallback) {
 // Self-contained function executed in target tab's MAIN world.
 // IMPORTANT: Must NOT reference any outer variables.
 // ---------------------------------------------------------------------------
-function omniInspectMediaTab() {
+function omniMedia(action, value) {
   const host = location.hostname.replace(/^www\./, "").toLowerCase();
   const isSpotify = host === "open.spotify.com" || host.endsWith(".spotify.com");
   const isYTMusic = host === "music.youtube.com";
   const isYouTube = !isYTMusic && (host === "youtube.com" || host.endsWith(".youtube.com"));
 
-  function parseClock(raw) {
-    if (!raw || typeof raw !== "string") return { sec: NaN, negative: false };
-    const trimmed = raw.trim();
-    const negative = trimmed.startsWith("-") || trimmed.startsWith("−");
-    const cleaned = trimmed.replace(/^[-−]\s*/, "");
-    const parts = cleaned.split(":").map((n) => Number(n));
-    if (parts.length < 2 || parts.some((n) => !Number.isFinite(n) || n < 0)) {
-      return { sec: NaN, negative };
+
+  const matches = domain => host === domain || host.endsWith("." + domain);
+  const social = matches("instagram.com") || matches("x.com") || matches("twitter.com");
+
+  function siteControls(el) {
+    const result = { label: host || "Web Media" };
+    const text = selector => document.querySelector(selector)?.textContent?.trim();
+    const button = selector => Array.from(document.querySelectorAll(selector))
+      .find(b => !b.disabled && b.getAttribute("aria-disabled") !== "true" && b.getClientRects().length);
+    if (social) {
+      const instagram = matches("instagram.com");
+      const post = el?.closest("article");
+      result.label = instagram ? "Instagram Reels" : "X";
+      result.title = post?.querySelector(instagram ? "h1, [dir=auto] > span" : '[data-testid="tweetText"]')?.textContent?.trim();
+      result.artist = post?.querySelector(instagram ? "header a" : '[data-testid="User-Name"]')?.textContent?.trim();
+    } else if (matches("soundcloud.com")) {
+      result.label = "SoundCloud";
+      result.title = text(".playbackSoundBadge__titleLink");
+      result.artist = text(".playbackSoundBadge__lightLink");
+      result.next = button(".skipControl__next");
+      result.prev = button(".skipControl__previous");
+    } else if (host === "music.apple.com") {
+      result.label = "Apple Music";
+      result.title = text(".web-chrome-playback-lcd__song-name");
+      result.artist = text(".web-chrome-playback-lcd__sub-copy");
+      result.next = button('button[data-testid="next-button"], button[aria-label="Next"]');
+      result.prev = button('button[data-testid="previous-button"], button[aria-label="Previous"]');
+    } else if (matches("netflix.com")) {
+      result.label = "Netflix";
+      result.title = text('[data-uia="video-title"]');
+      result.next = button('[data-uia="control-next"], [data-uia="next-episode-seamless-button"]');
+    } else if (matches("primevideo.com")) {
+      result.label = "Prime Video";
+      result.title = text(".atvwebplayersdk-title-text");
+      result.artist = text(".atvwebplayersdk-subtitle-text");
+      result.next = button('.atvwebplayersdk-nextupcard-button, button[aria-label="Next episode" i]');
     }
-    let sec = 0;
-    for (const p of parts) sec = sec * 60 + p;
-    return { sec, negative };
+    if (result.label !== host) result.artwork = document.querySelector('meta[property="og:image"]')?.content;
+    return result;
   }
 
-  function pickArtwork(meta) {
-    if (!meta || !Array.isArray(meta.artwork) || meta.artwork.length === 0) return "";
-    let best = "";
-    let bestScore = -1;
-    for (const item of meta.artwork) {
-      if (!item || !item.src) continue;
-      let score = 100;
-      if (typeof item.sizes === "string") {
-        const m = item.sizes.match(/(\d+)x(\d+)/i);
-        if (m) score = Number(m[1]);
+  function activeMedia() {
+    const mediaEls = Array.from(document.querySelectorAll("video, audio")).filter((el) => {
+      const dur = el.duration;
+      if (!el.paused && !el.ended) return true;
+      if (Number.isFinite(dur) && dur > 5 && el.currentTime > 0) return true;
+      return false;
+    });
+
+    // Prioritize playing elements, then longest/largest
+    mediaEls.sort((a, b) => {
+      const aPlay = !a.paused && !a.ended ? 1 : 0;
+      const bPlay = !b.paused && !b.ended ? 1 : 0;
+      if (aPlay !== bPlay) return bPlay - aPlay;
+      const aDur = Number.isFinite(a.duration) ? a.duration : 0;
+      const bDur = Number.isFinite(b.duration) ? b.duration : 0;
+      if (!social && Math.abs(bDur - aDur) > 5) return bDur - aDur;
+      const ra = a.getBoundingClientRect();
+      const rb = b.getBoundingClientRect();
+      const area = r => Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) * r.width;
+      return area(rb) - area(ra);
+    });
+
+    return mediaEls[0] || document.querySelector("video, audio");
+  }
+
+  const isVisible = (el) => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 10 && r.height > 10;
+  };
+  const hasRealMedia = (v) =>
+    Boolean(
+      v &&
+        (v.currentSrc ||
+          v.src ||
+          v.readyState >= 1 ||
+          (Number.isFinite(v.duration) && v.duration > 0))
+    );
+
+  function findYouTubeActiveVideo(isShorts) {
+    const allVideos = Array.from(document.querySelectorAll("video"));
+
+    // 1. Playing visible video wins (critical on Shorts where a hidden
+    //    watch-player <video.html5-main-video> sits paused earlier in DOM).
+    const playingVisible = allVideos.find(
+      (v) => !v.paused && !v.ended && isVisible(v) && hasRealMedia(v)
+    );
+    if (playingVisible) return playingVisible;
+
+    // 2. Any playing video with real media
+    const playingAny = allVideos.find((v) => !v.paused && !v.ended && hasRealMedia(v));
+    if (playingAny) return playingAny;
+
+    // 3. Active Shorts reel video
+    if (isShorts) {
+      const activeReelVideo =
+        document.querySelector("ytd-reel-video-renderer[is-active] video") ||
+        document.querySelector("#shorts-player video.html5-main-video") ||
+        document.querySelector("#shorts-player video");
+      if (activeReelVideo && hasRealMedia(activeReelVideo)) return activeReelVideo;
+    }
+
+    // 4. Visible standard watch player video
+    const watchVideo = document.querySelector("#movie_player video.html5-main-video");
+    if (watchVideo && isVisible(watchVideo) && hasRealMedia(watchVideo)) return watchVideo;
+
+    // 5. Largest visible video with real media
+    const visibleCandidates = allVideos
+      .filter((v) => isVisible(v) && hasRealMedia(v))
+      .sort((a, b) => {
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        return rb.width * rb.height - ra.width * ra.height;
+      });
+    if (visibleCandidates[0]) return visibleCandidates[0];
+
+    // 6. Any video with real media
+    const withMedia = allVideos.find(hasRealMedia);
+    if (withMedia) return withMedia;
+
+    return document.querySelector("video.html5-main-video") || allVideos[0] || null;
+  }
+
+  if (!action) {
+    function parseClock(raw) {
+      if (!raw || typeof raw !== "string") return { sec: NaN, negative: false };
+      const trimmed = raw.trim();
+      const negative = trimmed.startsWith("-") || trimmed.startsWith("−");
+      const cleaned = trimmed.replace(/^[-−]\s*/, "");
+      const parts = cleaned.split(":").map((n) => Number(n));
+      if (parts.length < 2 || parts.some((n) => !Number.isFinite(n) || n < 0)) {
+        return { sec: NaN, negative };
       }
-      // Prefer reasonably crisp square/medium art (~240-640px) without huge downloads
-      const adjusted = score >= 160 && score <= 640 ? 1000 + score : score;
-      if (adjusted > bestScore) {
-        bestScore = adjusted;
-        best = item.src;
+      let sec = 0;
+      for (const p of parts) sec = sec * 60 + p;
+      return { sec, negative };
+    }
+
+    function pickArtwork(meta) {
+      if (!meta || !Array.isArray(meta.artwork) || meta.artwork.length === 0) return "";
+      let best = "";
+      let bestScore = -1;
+      for (const item of meta.artwork) {
+        if (!item || !item.src) continue;
+        let score = 100;
+        if (typeof item.sizes === "string") {
+          const m = item.sizes.match(/(\d+)x(\d+)/i);
+          if (m) score = Number(m[1]);
+        }
+        // Prefer reasonably crisp square/medium art (~240-640px) without huge downloads
+        const adjusted = score >= 160 && score <= 640 ? 1000 + score : score;
+        if (adjusted > bestScore) {
+          bestScore = adjusted;
+          best = item.src;
+        }
       }
+      return best;
     }
-    return best;
-  }
 
-  function cleanTitle(t, site) {
-    if (!t) return "";
-    let s = String(t).trim();
-    if (site === "youtube" || site === "ytmusic") {
-      s = s.replace(/^\(\d+\)\s*/, "").replace(/\s*[-–|]\s*YouTube(\s+Music)?$/i, "");
-    } else if (site === "spotify") {
-      s = s.replace(/\s*[•|–-]\s*Spotify$/i, "").replace(/^Spotify\s*[–-]\s*/i, "");
+    function cleanTitle(t, site) {
+      if (!t) return "";
+      let s = String(t).trim();
+      if (site === "youtube" || site === "ytmusic") {
+        s = s.replace(/^\(\d+\)\s*/, "").replace(/\s*[-–|]\s*YouTube(\s+Music)?$/i, "");
+      } else if (site === "spotify") {
+        s = s.replace(/\s*[•|–-]\s*Spotify$/i, "").replace(/^Spotify\s*[–-]\s*/i, "");
+      }
+      return s.trim();
     }
-    return s.trim();
-  }
 
-  function isDisabled(btn) {
-    if (!btn) return true;
-    return Boolean(btn.disabled || btn.getAttribute("aria-disabled") === "true");
-  }
+    function isDisabled(btn) {
+      if (!btn) return true;
+      return Boolean(btn.disabled || btn.getAttribute("aria-disabled") === "true");
+    }
 
-  const ms = navigator.mediaSession || null;
-  const meta = ms && ms.metadata ? ms.metadata : null;
-  const msState = ms ? ms.playbackState : "none";
+    const ms = navigator.mediaSession || null;
+    const meta = ms && ms.metadata ? ms.metadata : null;
+    const msState = ms ? ms.playbackState : "none";
 
-  // ── 1. SPOTIFY WEB PLAYER ADAPTER ─────────────────────────────────────────
-  // Never read <video>/<audio> duration on Spotify (avoids 7s looping Canvas bug).
-  if (isSpotify) {
-    const playBtn = document.querySelector('[data-testid="control-button-playpause"]');
-    const nextBtn = document.querySelector('[data-testid="control-button-skip-forward"]');
-    const prevBtn = document.querySelector('[data-testid="control-button-skip-back"]');
+    // ── 1. SPOTIFY WEB PLAYER ADAPTER ─────────────────────────────────────────
+    // Never read <video>/<audio> duration on Spotify (avoids 7s looping Canvas bug).
+    if (isSpotify) {
+      const playBtn = document.querySelector('[data-testid="control-button-playpause"]');
+      const nextBtn = document.querySelector('[data-testid="control-button-skip-forward"]');
+      const prevBtn = document.querySelector('[data-testid="control-button-skip-back"]');
 
-    const domTitle =
-      document.querySelector('[data-testid="context-item-info-title"]')?.textContent?.trim() || "";
-    const domArtists = Array.from(
-      document.querySelectorAll(
-        '[data-testid="context-item-info-subtitles"] a, [data-testid="context-item-info-artist"]'
+      const domTitle =
+        document.querySelector('[data-testid="context-item-info-title"]')?.textContent?.trim() || "";
+      const domArtists = Array.from(
+        document.querySelectorAll(
+          '[data-testid="context-item-info-subtitles"] a, [data-testid="context-item-info-artist"]'
+        )
       )
-    )
-      .map((el) => el.textContent?.trim())
-      .filter(Boolean)
-      .join(", ");
-    const domCover = document.querySelector('[data-testid="cover-art-image"]')?.src || "";
+        .map((el) => el.textContent?.trim())
+        .filter(Boolean)
+        .join(", ");
+      const domCover = document.querySelector('[data-testid="cover-art-image"]')?.src || "";
 
-    const title = (meta && meta.title) || domTitle || cleanTitle(document.title, "spotify");
-    const artist = (meta && meta.artist) || domArtists || "";
-    const album = (meta && meta.album) || "";
-    const subtitle = artist
-      ? album && album !== title && album !== artist
-        ? `${artist} — ${album}`
-        : `${artist} — Spotify`
-      : "Spotify";
-    const artwork = pickArtwork(meta) || domCover || "";
+      const title = (meta && meta.title) || domTitle || cleanTitle(document.title, "spotify");
+      const artist = (meta && meta.artist) || domArtists || "";
+      const album = (meta && meta.album) || "";
+      const subtitle = artist
+        ? album && album !== title && album !== artist
+          ? `${artist} — ${album}`
+          : `${artist} — Spotify`
+        : "Spotify";
+      const artwork = pickArtwork(meta) || domCover || "";
 
-    // Reliable playing state: play/pause aria-label -> mediaSession.playbackState
-    let isPlaying = false;
-    const label = (playBtn?.getAttribute("aria-label") || "").toLowerCase();
-    if (label.includes("pause")) {
-      isPlaying = true;
-    } else if (label.includes("play")) {
-      isPlaying = false;
-    } else if (msState === "playing") {
-      isPlaying = true;
+      // Reliable playing state: play/pause aria-label -> mediaSession.playbackState
+      let isPlaying = false;
+      const label = (playBtn?.getAttribute("aria-label") || "").toLowerCase();
+      if (label.includes("pause")) {
+        isPlaying = true;
+      } else if (label.includes("play")) {
+        isPlaying = false;
+      } else if (msState === "playing") {
+        isPlaying = true;
+      }
+
+      // Reliable real track position & duration (handles Spotify's "-1:49" remaining toggle!)
+      const posRaw = document.querySelector('[data-testid="playback-position"]')?.textContent || "";
+      const durRaw = document.querySelector('[data-testid="playback-duration"]')?.textContent || "";
+      const posParsed = parseClock(posRaw);
+      const durParsed = parseClock(durRaw);
+
+      let currentTime = Number.isFinite(posParsed.sec) ? posParsed.sec : 0;
+      let duration = 0;
+      if (Number.isFinite(durParsed.sec)) {
+        duration = durParsed.negative ? currentTime + durParsed.sec : durParsed.sec;
+      }
+      if (duration > 0 && currentTime > duration) currentTime = duration;
+
+      const progressEl =
+        document.querySelector('[data-testid="playback-progressbar"]') ||
+        document.querySelector('[data-testid="progress-bar-background"]');
+
+      return {
+        site: "spotify",
+        siteLabel: "Spotify",
+        title: title || "Spotify",
+        subtitle,
+        artwork,
+        isPlaying,
+        isLive: false,
+        currentTime,
+        duration,
+        canPrev: !isDisabled(prevBtn),
+        canNext: !isDisabled(nextBtn),
+        canSeek: Boolean(progressEl && duration > 0),
+        hasMedia: Boolean(playBtn && (domTitle || (meta && meta.title) || duration > 0)),
+        fetchedAt: Date.now(),
+      };
     }
 
-    // Reliable real track position & duration (handles Spotify's "-1:49" remaining toggle!)
-    const posRaw = document.querySelector('[data-testid="playback-position"]')?.textContent || "";
-    const durRaw = document.querySelector('[data-testid="playback-duration"]')?.textContent || "";
-    const posParsed = parseClock(posRaw);
-    const durParsed = parseClock(durRaw);
+    // ── 2. YOUTUBE MUSIC ADAPTER ──────────────────────────────────────────────
+    if (isYTMusic) {
+      const playBtn = document.querySelector("#play-pause-button");
+      const nextBtn = document.querySelector(".next-button");
+      const prevBtn = document.querySelector(".previous-button");
+      const video = document.querySelector("video.html5-main-video") || document.querySelector("video");
 
-    let currentTime = Number.isFinite(posParsed.sec) ? posParsed.sec : 0;
-    let duration = 0;
-    if (Number.isFinite(durParsed.sec)) {
-      duration = durParsed.negative ? currentTime + durParsed.sec : durParsed.sec;
-    }
-    if (duration > 0 && currentTime > duration) currentTime = duration;
+      const domTitle = document.querySelector("ytmusic-player-bar .title")?.textContent?.trim() || "";
+      const domByline =
+        document.querySelector("ytmusic-player-bar .byline")?.textContent?.trim() || "";
+      const domCover = document.querySelector("ytmusic-player-bar img.image")?.src || "";
 
-    const progressEl =
-      document.querySelector('[data-testid="playback-progressbar"]') ||
-      document.querySelector('[data-testid="progress-bar-background"]');
+      const title = (meta && meta.title) || domTitle || cleanTitle(document.title, "ytmusic");
+      const artist = (meta && meta.artist) || "";
+      const subtitle = artist
+        ? `${artist} — YouTube Music`
+        : domByline
+        ? domByline.replace(/\s+/g, " ")
+        : "YouTube Music";
+      const artwork = pickArtwork(meta) || domCover || "";
 
-    return {
-      site: "spotify",
-      siteLabel: "Spotify",
-      title: title || "Spotify",
-      subtitle,
-      artwork,
-      isPlaying,
-      isLive: false,
-      currentTime,
-      duration,
-      canPrev: !isDisabled(prevBtn),
-      canNext: !isDisabled(nextBtn),
-      canSeek: Boolean(progressEl && duration > 0),
-      hasMedia: Boolean(playBtn && (domTitle || (meta && meta.title) || duration > 0)),
-      fetchedAt: Date.now(),
-    };
-  }
+      let isPlaying = false;
+      if (video) {
+        isPlaying = !video.paused && !video.ended;
+      } else if (msState === "playing") {
+        isPlaying = true;
+      }
 
-  // ── 2. YOUTUBE MUSIC ADAPTER ──────────────────────────────────────────────
-  if (isYTMusic) {
-    const playBtn = document.querySelector("#play-pause-button");
-    const nextBtn = document.querySelector(".next-button");
-    const prevBtn = document.querySelector(".previous-button");
-    const video = document.querySelector("video.html5-main-video") || document.querySelector("video");
+      const currentTime = video && Number.isFinite(video.currentTime) ? video.currentTime : 0;
+      const duration = video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
 
-    const domTitle = document.querySelector("ytmusic-player-bar .title")?.textContent?.trim() || "";
-    const domByline =
-      document.querySelector("ytmusic-player-bar .byline")?.textContent?.trim() || "";
-    const domCover = document.querySelector("ytmusic-player-bar img.image")?.src || "";
-
-    const title = (meta && meta.title) || domTitle || cleanTitle(document.title, "ytmusic");
-    const artist = (meta && meta.artist) || "";
-    const subtitle = artist
-      ? `${artist} — YouTube Music`
-      : domByline
-      ? domByline.replace(/\s+/g, " ")
-      : "YouTube Music";
-    const artwork = pickArtwork(meta) || domCover || "";
-
-    let isPlaying = false;
-    if (video) {
-      isPlaying = !video.paused && !video.ended;
-    } else if (msState === "playing") {
-      isPlaying = true;
+      return {
+        site: "ytmusic",
+        siteLabel: "YouTube Music",
+        title: title || "YouTube Music",
+        subtitle,
+        artwork,
+        isPlaying,
+        isLive: false,
+        currentTime,
+        duration,
+        canPrev: !isDisabled(prevBtn) || currentTime > 2,
+        canNext: !isDisabled(nextBtn),
+        canSeek: Boolean(video && duration > 0),
+        hasMedia: Boolean(playBtn && (domTitle || (meta && meta.title) || (video && duration > 0))),
+        fetchedAt: Date.now(),
+      };
     }
 
-    const currentTime = video && Number.isFinite(video.currentTime) ? video.currentTime : 0;
-    const duration = video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    // ── 3. YOUTUBE ADAPTER ────────────────────────────────────────────────────
+    if (isYouTube) {
+      const isShorts = location.pathname.startsWith("/shorts/");
+      const mainVideo = findYouTubeActiveVideo(isShorts);
 
-    return {
-      site: "ytmusic",
-      siteLabel: "YouTube Music",
-      title: title || "YouTube Music",
-      subtitle,
-      artwork,
-      isPlaying,
-      isLive: false,
-      currentTime,
-      duration,
-      canPrev: !isDisabled(prevBtn) || currentTime > 2,
-      canNext: !isDisabled(nextBtn),
-      canSeek: Boolean(video && duration > 0),
-      hasMedia: Boolean(playBtn && (domTitle || (meta && meta.title) || (video && duration > 0))),
-      fetchedAt: Date.now(),
-    };
-  }
+      let videoId = "";
+      try {
+        const u = new URL(location.href);
+        videoId = u.searchParams.get("v") || "";
+        if (!videoId) {
+          const m = u.pathname.match(/\/(?:shorts|live|embed)\/([^/?#]+)/);
+          if (m) videoId = m[1];
+        }
+      } catch {}
 
-  // ── 3. YOUTUBE ADAPTER ────────────────────────────────────────────────────
-  if (isYouTube) {
-    const isShorts = location.pathname.startsWith("/shorts/");
-    const isVisible = (el) => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      return r.width > 10 && r.height > 10;
-    };
-    const hasRealMedia = (v) =>
-      Boolean(
-        v &&
-          (v.currentSrc ||
-            v.src ||
-            v.readyState >= 1 ||
-            (Number.isFinite(v.duration) && v.duration > 0))
+      const domTitle = isShorts
+        ? document.querySelector("ytd-reel-video-renderer[is-active] h2.title")?.textContent?.trim() ||
+          document.querySelector("ytd-shorts-video-title-view-model h2")?.textContent?.trim() ||
+          ""
+        : document.querySelector("ytd-watch-metadata h1 yt-formatted-string")?.textContent?.trim() ||
+          document.querySelector("h1.ytd-watch-metadata")?.textContent?.trim() ||
+          document.querySelector("#info-contents h1")?.textContent?.trim() ||
+          "";
+      const domChannel = isShorts
+        ? document.querySelector("ytd-reel-video-renderer[is-active] #channel-name a")?.textContent?.trim() ||
+          document.querySelector("ytd-reel-video-renderer[is-active] .ytReelChannelBarViewModelChannelName")?.textContent?.trim() ||
+          ""
+        : document.querySelector("#owner #channel-name a")?.textContent?.trim() ||
+          document.querySelector("ytd-video-owner-renderer #channel-name a")?.textContent?.trim() ||
+          "";
+
+      const title = (meta && meta.title) || domTitle || cleanTitle(document.title, "youtube");
+      const channel = (meta && meta.artist) || domChannel || "";
+      const subtitle = channel ? `${channel} — YouTube` : "YouTube";
+      const artwork =
+        pickArtwork(meta) || (videoId ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` : "");
+
+      const isPlaying = Boolean(mainVideo && !mainVideo.paused && !mainVideo.ended);
+      const rawDur = mainVideo ? mainVideo.duration : 0;
+      const isAd = Boolean(
+        document.querySelector(
+          "#movie_player.ad-showing, #movie_player.ad-interrupting, .html5-video-player.ad-showing"
+        )
+      );
+      const liveBadge = document.querySelector("#movie_player .ytp-live-badge[aria-disabled='true']");
+      const isLive = Boolean(
+        mainVideo && (rawDur === Infinity || Boolean(liveBadge && isVisible(liveBadge)))
+      );
+      const duration = !isLive && Number.isFinite(rawDur) && rawDur > 0 ? rawDur : 0;
+      const currentTime =
+        mainVideo && Number.isFinite(mainVideo.currentTime) ? mainVideo.currentTime : 0;
+
+      const nextBtn = isShorts
+        ? document.querySelector("#navigation-button-down button, ytd-reel-player-overlay-renderer button[aria-label*='Next' i]")
+        : document.querySelector(".ytp-next-button");
+      const prevBtn = isShorts
+        ? document.querySelector("#navigation-button-up button, ytd-reel-player-overlay-renderer button[aria-label*='Previous' i]")
+        : document.querySelector(".ytp-prev-button");
+      const hasPrevBtn = Boolean(
+        prevBtn && (isShorts || prevBtn.offsetParent !== null) && !isDisabled(prevBtn)
+      );
+      const hasNextBtn = Boolean(nextBtn && !isDisabled(nextBtn));
+
+      const hasMedia = Boolean(
+        mainVideo && (mainVideo.currentSrc || mainVideo.src || mainVideo.readyState >= 1 || videoId)
       );
 
-    function findYouTubeActiveVideo() {
-      const allVideos = Array.from(document.querySelectorAll("video"));
-
-      // 1. Playing visible video wins (critical on Shorts where a hidden
-      //    watch-player <video.html5-main-video> sits paused earlier in DOM).
-      const playingVisible = allVideos.find(
-        (v) => !v.paused && !v.ended && isVisible(v) && hasRealMedia(v)
-      );
-      if (playingVisible) return playingVisible;
-
-      // 2. Any playing video with real media
-      const playingAny = allVideos.find((v) => !v.paused && !v.ended && hasRealMedia(v));
-      if (playingAny) return playingAny;
-
-      // 3. Active Shorts reel video
-      if (isShorts) {
-        const activeReelVideo =
-          document.querySelector("ytd-reel-video-renderer[is-active] video") ||
-          document.querySelector("#shorts-player video.html5-main-video") ||
-          document.querySelector("#shorts-player video");
-        if (activeReelVideo && hasRealMedia(activeReelVideo)) return activeReelVideo;
-      }
-
-      // 4. Visible standard watch player video
-      const watchVideo = document.querySelector("#movie_player video.html5-main-video");
-      if (watchVideo && isVisible(watchVideo) && hasRealMedia(watchVideo)) return watchVideo;
-
-      // 5. Largest visible video with real media
-      const visibleCandidates = allVideos
-        .filter((v) => isVisible(v) && hasRealMedia(v))
-        .sort((a, b) => {
-          const ra = a.getBoundingClientRect();
-          const rb = b.getBoundingClientRect();
-          return rb.width * rb.height - ra.width * ra.height;
-        });
-      if (visibleCandidates[0]) return visibleCandidates[0];
-
-      // 6. Any video with real media
-      const withMedia = allVideos.find(hasRealMedia);
-      if (withMedia) return withMedia;
-
-      return document.querySelector("video.html5-main-video") || allVideos[0] || null;
+      return {
+        site: "youtube",
+        siteLabel: "YouTube",
+        title: title || "YouTube",
+        subtitle,
+        artwork,
+        isPlaying,
+        isLive,
+        isAd,
+        currentTime,
+        duration,
+        canPrev: hasPrevBtn || currentTime > 2,
+        canNext: hasNextBtn,
+        canSeek: Boolean(mainVideo && !isLive && duration > 0),
+        hasMedia,
+        fetchedAt: Date.now(),
+      };
     }
 
-    const mainVideo = findYouTubeActiveVideo();
+    // ── 4. GENERIC HTML5 <video>/<audio> FALLBACK ─────────────────────────────
+    const active = activeMedia();
+    const details = siteControls(active);
+    const hasRealMedia = Boolean((active && (!active.paused || active.currentTime > 0)) || (meta?.title && msState === "playing"));
+    if (!hasRealMedia) {
+      return {
+        site: "html5",
+        siteLabel: details.label,
+        title: cleanTitle(document.title, "html5") || host || "Web Media",
+        subtitle: host || "Web Media",
+        artwork: pickArtwork(meta) || "",
+        isPlaying: msState === "playing",
+        isLive: false,
+        currentTime: 0,
+        duration: 0,
+        canPrev: false,
+        canNext: false,
+        canSeek: false,
+        hasMedia: false,
+        fetchedAt: Date.now(),
+      };
+    }
 
-    let videoId = "";
-    try {
-      const u = new URL(location.href);
-      videoId = u.searchParams.get("v") || "";
-      if (!videoId) {
-        const m = u.pathname.match(/\/(?:shorts|live|embed)\/([^/?#]+)/);
-        if (m) videoId = m[1];
-      }
-    } catch {}
-
-    const domTitle = isShorts
-      ? document.querySelector("ytd-reel-video-renderer[is-active] h2.title")?.textContent?.trim() ||
-        document.querySelector("ytd-shorts-video-title-view-model h2")?.textContent?.trim() ||
-        ""
-      : document.querySelector("ytd-watch-metadata h1 yt-formatted-string")?.textContent?.trim() ||
-        document.querySelector("h1.ytd-watch-metadata")?.textContent?.trim() ||
-        document.querySelector("#info-contents h1")?.textContent?.trim() ||
-        "";
-    const domChannel = isShorts
-      ? document.querySelector("ytd-reel-video-renderer[is-active] #channel-name a")?.textContent?.trim() ||
-        document.querySelector("ytd-reel-video-renderer[is-active] .ytReelChannelBarViewModelChannelName")?.textContent?.trim() ||
-        ""
-      : document.querySelector("#owner #channel-name a")?.textContent?.trim() ||
-        document.querySelector("ytd-video-owner-renderer #channel-name a")?.textContent?.trim() ||
-        "";
-
-    const title = (meta && meta.title) || domTitle || cleanTitle(document.title, "youtube");
-    const channel = (meta && meta.artist) || domChannel || "";
-    const subtitle = channel ? `${channel} — YouTube` : "YouTube";
-    const artwork =
-      pickArtwork(meta) || (videoId ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` : "");
-
-    const isPlaying = Boolean(mainVideo && !mainVideo.paused && !mainVideo.ended);
-    const rawDur = mainVideo ? mainVideo.duration : 0;
-    const isAd = Boolean(
-      document.querySelector(
-        "#movie_player.ad-showing, #movie_player.ad-interrupting, .html5-video-player.ad-showing"
-      )
-    );
-    const liveBadge = document.querySelector("#movie_player .ytp-live-badge[aria-disabled='true']");
-    const isLive = Boolean(
-      mainVideo && (rawDur === Infinity || Boolean(liveBadge && isVisible(liveBadge)))
-    );
+    const isPlaying = active ? !active.paused && !active.ended : msState === "playing";
+    const rawDur = active ? active.duration : 0;
+    const isLive = Boolean(active && rawDur === Infinity && isPlaying);
     const duration = !isLive && Number.isFinite(rawDur) && rawDur > 0 ? rawDur : 0;
-    const currentTime =
-      mainVideo && Number.isFinite(mainVideo.currentTime) ? mainVideo.currentTime : 0;
+    const currentTime = active && Number.isFinite(active.currentTime) ? active.currentTime : 0;
 
-    const nextBtn = isShorts
-      ? document.querySelector("#navigation-button-down button, ytd-reel-player-overlay-renderer button[aria-label*='Next' i]")
-      : document.querySelector(".ytp-next-button");
-    const prevBtn = isShorts
-      ? document.querySelector("#navigation-button-up button, ytd-reel-player-overlay-renderer button[aria-label*='Previous' i]")
-      : document.querySelector(".ytp-prev-button");
-    const hasPrevBtn = Boolean(
-      prevBtn && (isShorts || prevBtn.offsetParent !== null) && !isDisabled(prevBtn)
-    );
-    const hasNextBtn = Boolean(nextBtn && !isDisabled(nextBtn));
+    const title = details.title || (meta && meta.title) || cleanTitle(document.title, "html5") || host || "Web Media";
+    const artist = details.artist || meta?.artist;
+    const subtitle = artist ? `${artist} — ${details.label}` : details.label;
+    const poster = active && active.tagName === "VIDEO" ? active.poster || "" : "";
 
-    const hasMedia = Boolean(
-      mainVideo && (mainVideo.currentSrc || mainVideo.src || mainVideo.readyState >= 1 || videoId)
-    );
-
-    return {
-      site: "youtube",
-      siteLabel: "YouTube",
-      title: title || "YouTube",
-      subtitle,
-      artwork,
-      isPlaying,
-      isLive,
-      isAd,
-      currentTime,
-      duration,
-      canPrev: hasPrevBtn || currentTime > 2,
-      canNext: hasNextBtn,
-      canSeek: Boolean(mainVideo && !isLive && duration > 0),
-      hasMedia,
-      fetchedAt: Date.now(),
-    };
-  }
-
-  // ── 4. GENERIC HTML5 <video>/<audio> FALLBACK ─────────────────────────────
-  const mediaEls = Array.from(document.querySelectorAll("video, audio")).filter((el) => {
-    const dur = el.duration;
-    if (!el.paused && !el.ended) return true;
-    if (Number.isFinite(dur) && dur > 5 && el.currentTime > 0) return true;
-    return false;
-  });
-
-  // Prioritize playing elements, then longest/largest
-  mediaEls.sort((a, b) => {
-    const aPlay = !a.paused && !a.ended ? 1 : 0;
-    const bPlay = !b.paused && !b.ended ? 1 : 0;
-    if (aPlay !== bPlay) return bPlay - aPlay;
-    const aDur = Number.isFinite(a.duration) ? a.duration : 0;
-    const bDur = Number.isFinite(b.duration) ? b.duration : 0;
-    if (Math.abs(bDur - aDur) > 5) return bDur - aDur;
-    const ra = a.getBoundingClientRect();
-    const rb = b.getBoundingClientRect();
-    return rb.width * rb.height - ra.width * ra.height;
-  });
-
-  const active = mediaEls[0] || null;
-  const hasRealMedia = Boolean(active || (meta && meta.title && msState === "playing"));
-  if (!hasRealMedia) {
     return {
       site: "html5",
-      siteLabel: host || "Web Media",
-      title: cleanTitle(document.title, "html5") || host || "Web Media",
-      subtitle: host || "Web Media",
-      artwork: pickArtwork(meta) || "",
-      isPlaying: msState === "playing",
-      isLive: false,
-      currentTime: 0,
-      duration: 0,
-      canPrev: false,
-      canNext: false,
-      canSeek: false,
-      hasMedia: false,
+      siteLabel: details.label,
+      title,
+      subtitle,
+      artwork: poster || pickArtwork(meta) || details.artwork || "",
+      isPlaying,
+      isLive,
+      currentTime,
+      duration,
+      canPrev: Boolean(details.prev || (active && currentTime > 2)),
+      canNext: Boolean(details.next),
+      canSeek: Boolean(active && !isLive && duration > 0),
+      hasMedia: true,
       fetchedAt: Date.now(),
     };
   }
-
-  const isPlaying = active ? !active.paused && !active.ended : msState === "playing";
-  const rawDur = active ? active.duration : 0;
-  const isLive = Boolean(active && rawDur === Infinity && isPlaying);
-  const duration = !isLive && Number.isFinite(rawDur) && rawDur > 0 ? rawDur : 0;
-  const currentTime = active && Number.isFinite(active.currentTime) ? active.currentTime : 0;
-
-  const title = (meta && meta.title) || cleanTitle(document.title, "html5") || host || "Web Media";
-  const artist = (meta && meta.artist) || "";
-  const subtitle = artist ? `${artist} — ${host}` : host || "Web Media";
-  const poster = active && active.tagName === "VIDEO" ? active.poster || "" : "";
-
-  return {
-    site: "html5",
-    siteLabel: host || "Web Media",
-    title,
-    subtitle,
-    artwork: pickArtwork(meta) || poster || "",
-    isPlaying,
-    isLive,
-    currentTime,
-    duration,
-    canPrev: Boolean(active && currentTime > 2),
-    canNext: false,
-    canSeek: Boolean(active && !isLive && duration > 0),
-    hasMedia: true,
-    fetchedAt: Date.now(),
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Self-contained controller executed in target tab's MAIN world.
-// IMPORTANT: Must NOT reference any outer variables.
-// ---------------------------------------------------------------------------
-function omniControlMediaTab(action, value) {
-  const host = location.hostname.replace(/^www\./, "").toLowerCase();
-  const isSpotify = host === "open.spotify.com" || host.endsWith(".spotify.com");
-  const isYTMusic = host === "music.youtube.com";
-  const isYouTube = !isYTMusic && (host === "youtube.com" || host.endsWith(".youtube.com"));
 
   function findSpotifyPlayButton() {
     const selectors = [
@@ -905,64 +945,8 @@ function omniControlMediaTab(action, value) {
   // ── 2. YOUTUBE / YOUTUBE MUSIC ────────────────────────────────────────────
   if (isYouTube || isYTMusic) {
     const isShorts = isYouTube && location.pathname.startsWith("/shorts/");
-    const isVisible = (el) => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      return r.width > 10 && r.height > 10;
-    };
-    const hasRealMedia = (v) =>
-      Boolean(
-        v &&
-          (v.currentSrc ||
-            v.src ||
-            v.readyState >= 1 ||
-            (Number.isFinite(v.duration) && v.duration > 0))
-      );
-
-    function findYouTubeActiveVideo() {
-      const allVideos = Array.from(document.querySelectorAll("video"));
-
-      // 1. Playing visible video wins (fixes Shorts hidden watch-player trap!)
-      const playingVisible = allVideos.find(
-        (v) => !v.paused && !v.ended && isVisible(v) && hasRealMedia(v)
-      );
-      if (playingVisible) return playingVisible;
-
-      // 2. Any playing video with real media
-      const playingAny = allVideos.find((v) => !v.paused && !v.ended && hasRealMedia(v));
-      if (playingAny) return playingAny;
-
-      // 3. Active Shorts reel video
-      if (isShorts) {
-        const activeReelVideo =
-          document.querySelector("ytd-reel-video-renderer[is-active] video") ||
-          document.querySelector("#shorts-player video.html5-main-video") ||
-          document.querySelector("#shorts-player video");
-        if (activeReelVideo && hasRealMedia(activeReelVideo)) return activeReelVideo;
-      }
-
-      // 4. Visible standard watch player video
-      const watchVideo = document.querySelector("#movie_player video.html5-main-video");
-      if (watchVideo && isVisible(watchVideo) && hasRealMedia(watchVideo)) return watchVideo;
-
-      // 5. Largest visible video with real media
-      const visibleCandidates = allVideos
-        .filter((v) => isVisible(v) && hasRealMedia(v))
-        .sort((a, b) => {
-          const ra = a.getBoundingClientRect();
-          const rb = b.getBoundingClientRect();
-          return rb.width * rb.height - ra.width * ra.height;
-        });
-      if (visibleCandidates[0]) return visibleCandidates[0];
-
-      const withMedia = allVideos.find(hasRealMedia);
-      if (withMedia) return withMedia;
-
-      return document.querySelector("video.html5-main-video") || allVideos[0] || null;
-    }
-
     const allVideos = Array.from(document.querySelectorAll("video"));
-    const video = findYouTubeActiveVideo();
+    const video = findYouTubeActiveVideo(isShorts);
     const playBtn = isYTMusic ? document.querySelector("#play-pause-button") : null;
     const nextBtn = isYTMusic
       ? document.querySelector(".next-button")
@@ -1048,15 +1032,12 @@ function omniControlMediaTab(action, value) {
   }
 
   // ── 3. GENERIC HTML5 ──────────────────────────────────────────────────────
-  const mediaEls = Array.from(document.querySelectorAll("video, audio")).sort((a, b) => {
-    const aPlay = !a.paused && !a.ended ? 1 : 0;
-    const bPlay = !b.paused && !b.ended ? 1 : 0;
-    if (aPlay !== bPlay) return bPlay - aPlay;
-    const aDur = Number.isFinite(a.duration) ? a.duration : 0;
-    const bDur = Number.isFinite(b.duration) ? b.duration : 0;
-    return bDur - aDur;
-  });
-  const el = mediaEls[0];
+  const el = activeMedia();
+  const button = siteControls(el)[action];
+  if (button instanceof HTMLElement) {
+    button.click();
+    return { ok: true };
+  }
   if (!el) return { ok: false };
 
   if (action === "toggle") {
@@ -1192,7 +1173,6 @@ function omniSetTabVolume(mode, targetLevel, durationMs) {
     stopActiveFade();
     const startVol = readVolume();
     if (startVol === null) {
-      if (typeof onDone === "function") onDone();
       return { ok: false, reason: "no-volume-control" };
     }
     const clampedDest = Math.max(0, Math.min(1, Number(dest) || 0));
@@ -1254,8 +1234,7 @@ function omniSetTabVolume(mode, targetLevel, durationMs) {
       return { ok: true, skipped: true };
     }
     const saved = window.__omniSavedVolume;
-    window.__omniSavedVolume = undefined;
-    return fadeTo(saved, durationMs || 600, "up");
+    return fadeTo(saved, durationMs || 600, "up", () => { window.__omniSavedVolume = undefined; });
   }
 
   if (mode === "set") {

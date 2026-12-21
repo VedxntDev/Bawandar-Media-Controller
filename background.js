@@ -102,7 +102,7 @@ async function inspectTab(tab) {
     .executeScript({
       target: { tabId: tab.id },
       world: "MAIN",
-      func: omniInspectMediaTab,
+      func: omniMedia,
     })
     .then((res) => (res && res[0] ? res[0].result : null))
     .catch(() => null);
@@ -124,6 +124,7 @@ async function inspectTab(tab) {
     subtitle: result.subtitle || fallback.subtitle,
     artwork: result.artwork || fallback.artwork || "",
     isPlaying: Boolean(result.isPlaying),
+    isAd: Boolean(result.isAd),
     isLive: Boolean(result.isLive),
     muted: Boolean(tab.mutedInfo && tab.mutedInfo.muted),
     currentTime: Number.isFinite(result.currentTime) ? result.currentTime : 0,
@@ -295,7 +296,7 @@ async function executeTabAction(tabId, action, value) {
       chrome.scripting.executeScript({
         target: { tabId },
         world: "MAIN",
-        func: omniControlMediaTab,
+        func: omniMedia,
         args: value === undefined ? [action] : [action, value],
       }),
       1500,
@@ -478,10 +479,8 @@ async function restoreAllDuckedTabs(durationMs = OMNI_DUCK_UP_MS) {
   const [{ duckedTabIds }, tabs] = await Promise.all([getSessionState(), chrome.tabs.query({})]);
   const liveIds = new Set(tabs.filter((t) => !t.discarded && !isRestrictedUrl(t.url)).map((t) => t.id));
   const toRestore = duckedTabIds.filter((id) => liveIds.has(id));
-  if (toRestore.length > 0) {
-    await Promise.allSettled(toRestore.map((id) => executeTabVolume(id, "restore", 1, durationMs)));
-  }
-  await saveSessionState({ duckedTabIds: [] });
+  const results = await Promise.all(toRestore.map(id => executeTabVolume(id, "restore", 1, durationMs)));
+  await saveSessionState({ duckedTabIds: toRestore.filter((id, i) => !results[i]?.ok) });
 }
 
 function scheduleAudioAutomation(delayMs = 240) {
@@ -492,7 +491,50 @@ function scheduleAudioAutomation(delayMs = 240) {
   }, delayMs);
 }
 
-async function evaluateAudioAutomation() {
+// Injected in the isolated world only for audible YouTube tabs.
+function watchPlayer() {
+  if (globalThis.bawandarWatcher) return;
+  const selector = "#movie_player.ad-showing, #movie_player.ad-interrupting, .html5-video-player.ad-showing";
+  let ad = !!document.querySelector(selector);
+  function checkAd() {
+    const next = !!document.querySelector(selector);
+    if (next === ad) return;
+    ad = next;
+    if (chrome.runtime?.id) chrome.runtime.sendMessage("ad-change").catch(() => {});
+    else observer.disconnect();
+  }
+  const observer = new MutationObserver(checkAd);
+  function attach() {
+    observer.disconnect();
+    for (const player of document.querySelectorAll("#movie_player, #shorts-player, .html5-video-player")) {
+      observer.observe(player, { attributes: true, attributeFilter: ["class"] });
+    }
+    checkAd();
+  }
+  globalThis.bawandarWatcher = observer;
+  document.addEventListener("yt-navigate-finish", attach);
+  document.addEventListener("playing", attach, true);
+  attach();
+}
+
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message === "ad-change" && getSiteKind(sender.url) === "youtube") scheduleAudioAutomation(30);
+  if (message === "recover" && sender.url === chrome.runtime.getURL("popup.html")) recoverVolumes();
+});
+
+async function recoverVolumes() {
+  const tabs = await chrome.tabs.query({});
+  const music = tabs.filter(t => !t.discarded && isMusicUrl(t.url));
+  const states = await Promise.all(music.map(t => executeTabVolume(t.id, "get")));
+  const lost = music.filter((t, i) => states[i]?.ducked);
+  if (lost.length) {
+    const { duckedTabIds } = await getSessionState();
+    await saveSessionState({ duckedTabIds: [...duckedTabIds, ...lost.map(t => t.id)] });
+  }
+  scheduleAudioAutomation(30);
+}
+
+async function evaluateAudioAutomation(graceExpired = false) {
   if (autoEvalRunning) {
     autoEvalPending = true;
     return;
@@ -524,8 +566,9 @@ async function evaluateAudioAutomation() {
       }
       if (audibleMusic.length > 0) {
         const musicIds = audibleMusic.map((t) => t.id);
-        await Promise.allSettled(musicIds.map((id) => executeTabAction(id, "pause")));
-        callPausedIds = Array.from(new Set([...callPausedIds, ...musicIds]));
+        const results = await Promise.all(musicIds.map(id => executeTabAction(id, "pause")));
+        const paused = musicIds.filter((id, i) => results[i]?.ok);
+        callPausedIds = Array.from(new Set([...callPausedIds, ...paused]));
         await saveSessionState({ pausedByCallIds: callPausedIds });
         musicIds.forEach((id) => scheduleTabRefresh(id, 220));
       }
@@ -578,6 +621,9 @@ async function evaluateAudioAutomation() {
       const inspectedList = await Promise.allSettled(
         rawTriggers.map(async (t) => {
           const site = getSiteKind(t.url);
+          if (site === "youtube" && prefs.adGuardEnabled) {
+            chrome.scripting.executeScript({ target: { tabId: t.id }, func: watchPlayer }).catch(() => {});
+          }
           if (site === "youtube" || state.cache[String(t.id)] == null) {
             return { tab: t, item: await inspectTab(t) };
           }
@@ -603,7 +649,7 @@ async function evaluateAudioAutomation() {
         restoreGraceTimer = null;
       }
 
-      const targetLevel = Math.min(
+      const targetLevel = prefs.duckLevel || Math.min(
         ...validTriggers.map(({ tab, item }) => getDuckTargetForTrigger(tab, item))
       );
 
@@ -622,36 +668,12 @@ async function evaluateAudioAutomation() {
 
     // No active valid trigger → fade music back up after 1.5s anti-pumping grace delay
     if (duckedIds.length > 0 && validTriggers.length === 0) {
-      if (!restoreGraceTimer) {
-        restoreGraceTimer = setTimeout(async () => {
+      if (graceExpired) {
+        await restoreAllDuckedTabs();
+      } else if (!restoreGraceTimer) {
+        restoreGraceTimer = setTimeout(() => {
           restoreGraceTimer = null;
-          const [curPrefs, curState, curTabs] = await Promise.all([
-            getPrefs(),
-            getSessionState(),
-            chrome.tabs.query({}),
-          ]);
-          const curTriggers = curTabs.filter(
-            (t) =>
-              t.audible &&
-              !t.mutedInfo?.muted &&
-              !t.discarded &&
-              !isRestrictedUrl(t.url) &&
-              !isMusicUrl(t.url) &&
-              !isCallHost(t.url)
-          );
-          if (curPrefs.duckingEnabled && curTriggers.length > 0) {
-            // Re-evaluate (handles Ad Guard safely)
-            evaluateAudioAutomation();
-            return;
-          }
-          const liveSet = new Set(curTabs.filter((t) => !t.discarded).map((t) => t.id));
-          const toRestore = curState.duckedTabIds.filter((id) => liveSet.has(id));
-          await saveSessionState({ duckedTabIds: [] });
-          if (toRestore.length > 0) {
-            await Promise.allSettled(
-              toRestore.map((id) => executeTabVolume(id, "restore", 1, OMNI_DUCK_UP_MS))
-            );
-          }
+          evaluateAudioAutomation(true);
         }, OMNI_RESTORE_GRACE_MS);
       }
     }
@@ -675,6 +697,13 @@ async function buildContextMenus() {
       checked: Boolean(prefs.duckingEnabled),
       contexts: ["action"],
     });
+    chrome.contextMenus.create({ id: "level", title: "Duck level", contexts: ["action"] });
+    for (const [level, title] of [[0, "Adaptive"], [30, "Subtle (30%)"], [18, "Balanced (18%)"], [8, "Deep (8%)"]]) {
+      chrome.contextMenus.create({
+        id: "level-" + level, parentId: "level", title, type: "radio",
+        checked: prefs.duckLevel === level / 100, contexts: ["action"],
+      });
+    }
     chrome.contextMenus.create({
       id: "toggle-call-pause",
       title: "Call Auto-Pause (Meet / Zoom / Teams)",
@@ -716,7 +745,10 @@ async function buildContextMenus() {
 
 if (chrome.contextMenus) {
   chrome.contextMenus.onClicked.addListener(async (info) => {
-    if (info.menuItemId === "toggle-ducking") {
+    if (String(info.menuItemId).startsWith("level-")) {
+      await savePrefs({ duckLevel: Number(info.menuItemId.slice(6)) / 100 });
+      scheduleAudioAutomation(30);
+    } else if (info.menuItemId === "toggle-ducking") {
       const next = await savePrefs({ duckingEnabled: Boolean(info.checked) });
       if (!next.duckingEnabled) await restoreAllDuckedTabs(300);
       else scheduleAudioAutomation(80);
@@ -752,7 +784,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 chrome.runtime.onStartup.addListener(async () => {
   await buildContextMenus();
   await refreshAllCandidateTabs();
-  scheduleAudioAutomation(300);
+  await recoverVolumes();
 });
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
@@ -932,3 +964,6 @@ chrome.commands.onCommand.addListener((command) => {
     handleSiteToggle("youtube");
   }
 });
+
+// A worker can wake independently of browser startup.
+recoverVolumes().catch(() => {});

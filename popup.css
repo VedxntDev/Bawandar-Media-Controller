@@ -528,3 +528,29 @@ body {
   font-size: 11px;
   color: var(--text-dim);
 }
+
+.status-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.batch-btn { flex-shrink: 0; }
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #eceef2;
+    --card-top: #fff;
+    --card-bottom: #f8f9fb;
+    --card-border: #0001;
+    --card-border-hover: #0003;
+    --text: #191a20;
+    --text-muted: #505460;
+    --text-dim: #606472;
+    --accent: #006ad4;
+    --track-bg: #dcdfe5;
+    --pill-bg: #0001;
+    --pill-bg-hover: #0002;
+  }
+  .ctrl-btn, .empty-title, .title-btn:hover { color: var(--text); }
+  .ctrl-btn:hover:not(:disabled) { background: var(--pill-bg); color: #000; }
+  .ctrl-btn:disabled, .empty-icon { color: #90949e; }
+  .eq span, .card.is-muted .eq span { background: #9498a3; }
+  .card.is-playing .eq span { background: var(--text); }
+  .cards { scrollbar-color: #0003 transparent; }
+}

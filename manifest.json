@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Bawandar",
   "short_name": "Bawandar",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Tame the audio storm. Instant, minimal control for Spotify, YouTube, Shorts & HTML5 tabs with smooth auto-ducking.",
   "permissions": [
     "tabs",
@@ -11,7 +11,15 @@
     "contextMenus"
   ],
   "host_permissions": [
-    "<all_urls>"
+    "https://open.spotify.com/*",
+    "https://*.youtube.com/*",
+    "https://*.instagram.com/*",
+    "https://*.x.com/*",
+    "https://*.twitter.com/*",
+    "https://*.soundcloud.com/*",
+    "https://music.apple.com/*",
+    "https://*.netflix.com/*",
+    "https://*.primevideo.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -61,5 +69,9 @@
       },
       "description": "Toggle play/pause on YouTube"
     }
-  }
+  },
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
 }

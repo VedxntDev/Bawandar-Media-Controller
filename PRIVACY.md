@@ -1,6 +1,6 @@
 # Privacy Policy — Bawandar
 
-**Last updated:** December 21, 2026
+**Last updated:** December 22, 2026
 
 Bawandar is designed to work entirely on your device. We respect your privacy and do **not** collect, store, sell, or transmit any personal data.
 
@@ -11,17 +11,17 @@ Bawandar is designed to work entirely on your device. We respect your privacy an
 All processing happens strictly inside your browser:
 
 - **`tabs`**: Detects currently audible or active media tabs across windows, toggles tab-level mute, focuses a tab when you click its card, and reads basic playback tab state (`title`, `url`, `audible`, `mutedInfo`, `favIconUrl`).
-- **`scripting` + `<all_urls>`**: Injects lightweight, on-demand scripts into active media tabs (such as Spotify Web Player, YouTube, YouTube Shorts, YouTube Music, and HTML5 audio/video pages) only to read playback metadata (`navigator.mediaSession` title/artist/artwork/duration) and perform user-requested or automatic media actions (play/pause, skip, seek, and smooth volume ducking/restore).
+- **`scripting` and site access**: Built-in access covers Spotify Web Player, YouTube, SoundCloud, Apple Music, Instagram, X/Twitter, Netflix and Prime Video. Other HTTP(S) sites require a per-site grant when you use playback controls. An isolated observer watches YouTube player classes for ad transitions. Bawandar injects lightweight, on-demand scripts into active media tabs (such as Spotify Web Player, YouTube, YouTube Shorts, YouTube Music, and HTML5 audio/video pages) only to read playback metadata (`navigator.mediaSession` title/artist/artwork/duration) and perform user-requested or automatic media actions (play/pause, skip, seek, and smooth volume ducking/restore).
 - **`storage`**:
   - `chrome.storage.session`: Temporarily caches active media tab states, timestamps for smart cleanup, and ducked/paused tab IDs in memory during the current browser session. Automatically cleared when the browser closes.
-  - `chrome.storage.local`: Saves your optional automation preferences (Smooth Volume Ducking, Call Auto-Pause, YouTube Ad Guard, Background Autoplay Shield).
+  - `chrome.storage.local`: Saves your optional automation preferences (Smooth Volume Ducking and its target level, Call Auto-Pause, YouTube Ad Guard, Background Autoplay Shield).
 - **`contextMenus`**: Adds quick right-click toggles to the extension's toolbar icon.
 
 ## 3. Third-Party Services & Network Requests
 Bawandar makes **zero** network requests to any developer-owned server or third-party analytics/ad service. The only external URLs displayed in the popup are media artwork thumbnails provided directly by the site you are already viewing (for example, Spotify or YouTube album/video artwork).
 
 ## 4. Data Sharing & Retention
-No data leaves your browser. You can reset all saved preferences anytime by removing the extension or clearing extension storage in your browser settings.
+Artwork and favicons may load from external hosts. Bawandar sends no playback history to the developer. You can reset all saved preferences anytime by removing the extension or clearing extension storage in your browser settings.
 
 ## 5. Contact
 For questions or issues, open an issue in the repository:  
