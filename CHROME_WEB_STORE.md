@@ -1,11 +1,11 @@
-# Chrome Web Store Submission Packet — Bawandar v1.2.0
+# Chrome Web Store Submission Packet — Bawandar v1.2.1
 
 Everything below is formatted to copy-paste directly into the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole).
 
 ---
 
 ## 1. Upload Package
-- **ZIP file:** `/Users/vedantbaghel/Projects/bawandar-cws-v1.2.0.zip`
+- **ZIP file:** `/Users/vedantbaghel/Projects/bawandar-cws-v1.2.1.zip`
 - **Contains only runtime files** (`manifest.json` at ZIP root, `adapters.js`, `background.js`, `popup.html`, `popup.css`, `popup.js`, `icons/icon{16,32,48,128}.png`). No `.git`, `.DS_Store`, `README.md`, or dev files.
 
 ---
@@ -37,7 +37,7 @@ KEY FEATURES
 • Call Auto-Pause (ON by default): Pauses music during audible Google Meet, Zoom, Microsoft Teams, or Discord calls and resumes when the call ends.
 • YouTube Ad Guard (ON by default): Skips volume ducking during YouTube ads.
 • Background Autoplay Shield (optional, OFF by default): Mutes unexpected background autoplay from non-media tabs.
-• Smart Auto-Cleanup: Caps paused cards at the 4 most recent (LRU; playing tabs are never capped) and expires idle paused cards invisibly (3h music, 45m videos, 10m Shorts).
+• Smart Auto-Cleanup: Keeps up to 4 paused cards and prioritizes your last paused Spotify tab for 3 hours. YouTube Music lasts 3 hours, regular videos 45 minutes and Shorts 10 minutes.
 • Choose adaptive ducking or a fixed 30%, 18% or 8% level. The popup follows your system theme and displays your assigned batch shortcut.
 • Right-Click Toolbar Menu: Toggle every automatic feature or hit Restore All Volumes without cluttering the popup.
 
@@ -100,7 +100,7 @@ Discover and control active media tabs (play/pause, skip, seek, mute, solo, tab 
 
 ## 5. Submission Steps
 1. Open [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) (requires one-time $5 Google developer registration if not yet created).
-2. Click **New Item** → upload `/Users/vedantbaghel/Projects/bawandar-cws-v1.2.0.zip`.
+2. Click **New Item** → upload `/Users/vedantbaghel/Projects/bawandar-cws-v1.2.1.zip`.
 3. Fill in **Store Listing** from Section 2 and upload graphics from `store-assets/`.
 4. Fill in **Privacy** from Section 4 (paste the GitHub `PRIVACY.md` URL).
 5. Under **Distribution**, choose **Unlisted** (private link for testing) or **Public**.

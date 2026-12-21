@@ -139,6 +139,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       if (selector) assert(await p.evaluate(() => window.clicked));
       await p.close();
     }
+    await require("./spotify-retention.cjs")({ ctx, w, music, popup, url });
     assert.deepEqual(errors, []);
     const landing = await ctx.newPage();
     for (const width of [390, 1280]) {

@@ -93,12 +93,9 @@ function enforcePausedCap(now = Date.now()) {
     }
     paused.push(id);
   }
-  if (paused.length <= OMNI_MAX_PAUSED_CARDS) return false;
-  paused.sort((a, b) => (Number(lastActiveAt[String(b)]) || 0) - (Number(lastActiveAt[String(a)]) || 0));
-  for (const evictId of paused.slice(OMNI_MAX_PAUSED_CARDS)) {
-    evictTabFromPopup(evictId);
-  }
-  return true;
+  const evictions = pausedEvictions(paused, lastActiveAt, id => itemsById.get(id));
+  for (const id of evictions) evictTabFromPopup(id);
+  return evictions.length > 0;
 }
 
 function evictTabFromPopup(tabId) {
@@ -196,10 +193,16 @@ async function controlTabFast(tabId, action, value) {
   }
 }
 
+async function inspectTrackedTab(tab) {
+  const fresh = await inspectTabFast(tab);
+  return withSpotifySnapshot(tab, fresh, itemsById.get(tab.id),
+    activeIds.has(tab.id) || pausedByBatch.includes(tab.id));
+}
+
 async function refreshSingleTab(tabId) {
   try {
     const tab = await chrome.tabs.get(tabId);
-    const item = await inspectTabFast(tab);
+    const item = await inspectTrackedTab(tab);
     const now = Date.now();
     if (item && (item.isPlaying || tab.audible)) {
       activeIds.add(tabId);
@@ -359,7 +362,7 @@ function createCardElement(item) {
       const finalRatio = computeRatio(ev.clientX);
       activeDrag = null;
 
-      // Optimistic update + renew 1-hour timer
+      // Optimistic update + renew the media timeout
       const now = Date.now();
       current.currentTime = current.duration * finalRatio;
       current.fetchedAt = now;
@@ -487,7 +490,11 @@ function patchCard(item) {
   }
   toggleBtn.title = item.isPlaying ? "Pause" : "Play";
 
-  if (item.isFallback) {
+  if (item.needsWake) {
+    toggleBtn.title = "Reopen Spotify and resume";
+    subEl.textContent = "Spotify · Play to wake tab";
+    prevBtn.disabled = nextBtn.disabled = true;
+  } else if (item.isFallback) {
     toggleBtn.title = "Allow playback control on " + getHostname(item.url);
     subEl.textContent = item.siteLabel + " · Click play/pause to allow";
   }
@@ -610,6 +617,11 @@ async function handleCardAction(tabId, action) {
     return;
   }
 
+  if (action === "toggle" && item.needsWake) {
+    await chrome.runtime.sendMessage({ type: "wakeSpotify", tabId }).catch(() => {});
+    return;
+  }
+
   if (action === "toggle" && item.isFallback && /^https?:/.test(item.url)) {
     const url = new URL(item.url);
     const origins = [url.protocol + "//" + url.hostname + "/*"];
@@ -620,7 +632,7 @@ async function handleCardAction(tabId, action) {
   }
 
   if (action === "toggle") {
-    // Optimistic instant flip + renew 1-hour timer
+    // Optimistic instant flip + renew the media timeout
     const now = Date.now();
     const pos = getLivePosition(item);
     item.currentTime = pos;
@@ -799,7 +811,7 @@ async function init() {
     .catch(() => ({}));
   const tabsPromise = chrome.tabs.query({}).catch(() => []);
 
-  // PHASE 1: Instant paint from pre-warmed session cache (~3-15ms), dropping expired (>1h idle) tabs
+  // PHASE 1: Instant paint from pre-warmed session cache (~3-15ms), dropping expired cards
   const stored = await storagePromise;
   const now = Date.now();
   const initialPruned = pruneExpiredFromMaps({
@@ -837,49 +849,29 @@ async function init() {
 
   const liveTabMap = new Map(tabs.map((t) => [t.id, t]));
   const phase2Now = Date.now();
-  activeIds = new Set(
-    Array.from(activeIds).filter(
-      (id) =>
-        liveTabMap.has(id) &&
-        !isTabIdleExpired(
-          id,
-          lastActiveAt,
-          Boolean(liveTabMap.get(id)?.audible),
-          phase2Now,
-          itemsById.get(id) || liveTabMap.get(id)
-        )
-    )
-  );
-  pausedByBatch = pausedByBatch.filter(
-    (id) =>
-      liveTabMap.has(id) &&
-      !isTabIdleExpired(
-        id,
-        lastActiveAt,
-        Boolean(liveTabMap.get(id)?.audible),
-        phase2Now,
-        itemsById.get(id) || liveTabMap.get(id)
-      )
-  );
-  dismissedIds = new Set(Array.from(dismissedIds).filter((id) => liveTabMap.has(id)));
-  for (const key of Object.keys(lastActiveAt)) {
-    const id = Number(key);
-    if (!liveTabMap.has(id)) delete lastActiveAt[key];
-  }
-
-  // Drop closed, discarded, expired, or untracked stale cached tabs immediately
-  for (const id of Array.from(itemsById.keys())) {
-    const liveTab = liveTabMap.get(id);
-    if (!liveTab || liveTab.discarded || isRestrictedUrl(liveTab.url)) {
-      itemsById.delete(id);
-    } else if (!liveTab.audible && !activeIds.has(id) && !pausedByBatch.includes(id)) {
-      itemsById.delete(id);
-    } else {
-      const item = itemsById.get(id);
-      item.muted = Boolean(liveTab.mutedInfo?.muted);
-      item.windowId = liveTab.windowId;
-      if (liveTab.audible) touchTabActivity(id, phase2Now);
-    }
+  const live = pruneExpiredFromMaps({
+    cache: Object.fromEntries(itemsById),
+    activeIds: [...activeIds],
+    pausedByBatch,
+    dismissedIds: [...dismissedIds],
+    lastActiveAt,
+    lastPlayedTabId,
+    liveTabMap,
+    now: phase2Now,
+  });
+  activeIds = new Set(live.activeIds);
+  pausedByBatch = live.pausedByBatch;
+  dismissedIds = new Set(live.dismissedIds);
+  lastActiveAt = live.lastActiveAt;
+  lastPlayedTabId = live.lastPlayedTabId;
+  itemsById.clear();
+  for (const item of Object.values(live.cache)) {
+    const tab = liveTabMap.get(item.tabId);
+    if (!tab || (!tab.audible && !activeIds.has(tab.id) && !pausedByBatch.includes(tab.id))) continue;
+    item.muted = Boolean(tab.mutedInfo?.muted);
+    item.windowId = tab.windowId;
+    itemsById.set(tab.id, item);
+    if (!orderedIds.includes(tab.id)) orderedIds.push(tab.id);
   }
 
   const trackedIds = new Set([...activeIds, ...pausedByBatch]);
@@ -907,7 +899,7 @@ async function init() {
   // PHASE 3: Parallel background refresh of ONLY audible / session-active / focused media tab
   await Promise.allSettled(
     candidates.map(async (tab) => {
-      const fresh = await inspectTabFast(tab);
+      const fresh = await inspectTrackedTab(tab);
       const checkNow = Date.now();
       if (fresh && (fresh.isPlaying || tab.audible)) {
         activeIds.add(tab.id);

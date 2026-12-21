@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Bawandar",
   "short_name": "Bawandar",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Tame the audio storm. Instant, minimal control for Spotify, YouTube, Shorts & HTML5 tabs with smooth auto-ducking.",
   "permissions": [
     "tabs",

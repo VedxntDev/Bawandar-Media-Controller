@@ -90,6 +90,40 @@ function isTabIdleExpired(tabId, lastActiveMap, isPlayingNow, now = Date.now(), 
   return now - ts > getIdleTtlMs(itemOrTab);
 }
 
+function isSpotifyPlayer(tab) {
+  return tab?.url?.startsWith("https://open.spotify.com/");
+}
+
+// Keep a previously played Spotify tab controllable while its player is asleep,
+// loading or temporarily missing metadata. Never discover a song from a URL alone.
+function withSpotifySnapshot(tab, fresh, cached, tracked) {
+  if (!tracked || !isSpotifyPlayer(tab) || tab.audible || fresh?.isPlaying || fresh?.hasMedia) {
+    return fresh;
+  }
+  const previous = cached?.site === "spotify" ? cached : fallbackItemFromTab(tab);
+  return {
+    ...previous,
+    url: tab.url,
+    windowId: tab.windowId,
+    muted: Boolean(tab.mutedInfo?.muted),
+    hasMedia: true,
+    isPlaying: false,
+    isFallback: false,
+    canSeek: Boolean(previous.canSeek && !tab.discarded && !tab.frozen),
+    needsWake: Boolean(tab.discarded || tab.frozen),
+  };
+}
+
+// Reserve one of the four paused slots for the most recent Spotify playlist.
+// All other cards, including additional Spotify tabs, compete by recency.
+function pausedEvictions(ids, activity, getItem) {
+  if (ids.length <= OMNI_MAX_PAUSED_CARDS) return [];
+  ids.sort((a, b) => (Number(activity[b]) || 0) - (Number(activity[a]) || 0));
+  const index = ids.findIndex(id => isSpotifyPlayer(getItem(id)));
+  if (index >= OMNI_MAX_PAUSED_CARDS) ids.unshift(...ids.splice(index, 1));
+  return ids.slice(OMNI_MAX_PAUSED_CARDS);
+}
+
 function pruneExpiredFromMaps({
   cache = {},
   activeIds = [],
@@ -108,24 +142,32 @@ function pruneExpiredFromMaps({
   const expiredIds = new Set();
   const survivingPaused = [];
 
-  const allTracked = new Set([
-    ...activeIds,
-    ...pausedByBatch,
-    ...Object.keys(nextCache).map(Number),
-  ]);
+  const trackedIds = new Set([...activeIds, ...pausedByBatch]);
+  const allTracked = new Set([...trackedIds, ...Object.keys(nextCache).map(Number)]);
 
   for (const id of allTracked) {
     if (!Number.isFinite(id)) continue;
     const key = String(id);
     const liveTab = liveTabMap ? liveTabMap.get(id) : null;
-    if (liveTabMap && (!liveTab || liveTab.discarded || isRestrictedUrl(liveTab.url))) {
+    const tracked = trackedIds.has(id) && !dismissedIds.includes(id);
+    const keepSpotify = tracked && isSpotifyPlayer(liveTab);
+    const leftSpotify = liveTab && nextCache[key]?.site === "spotify" && !isSpotifyPlayer(liveTab);
+    if (liveTabMap && (!liveTab || (liveTab.discarded && !keepSpotify) ||
+        isRestrictedUrl(liveTab.url) || (leftSpotify && !liveTab.audible))) {
       delete nextCache[key];
       delete nextLastActive[key];
       expiredIds.add(id);
       continue;
     }
 
+    if (keepSpotify && !liveTab.audible &&
+        (!nextCache[key] || liveTab.discarded || liveTab.frozen || nextCache[key].needsWake)) {
+      nextCache[key] = withSpotifySnapshot(liveTab, null, nextCache[key], true);
+    }
     const cachedItem = nextCache[key];
+    // A missing cache entry tells us nothing about the site's timeout. Wait
+    // for the live tab lookup instead of applying the 45-minute video default.
+    if (!cachedItem && !liveTab) continue;
     const isPlayingNow = Boolean((liveTab && liveTab.audible) || (cachedItem && cachedItem.isPlaying));
     if (isPlayingNow) {
       nextLastActive[key] = now;
@@ -148,17 +190,10 @@ function pruneExpiredFromMaps({
     }
   }
 
-  // Enforce LRU cap on paused cards (playing cards are never capped)
-  if (survivingPaused.length > OMNI_MAX_PAUSED_CARDS) {
-    survivingPaused.sort(
-      (a, b) => (Number(nextLastActive[String(b)]) || 0) - (Number(nextLastActive[String(a)]) || 0)
-    );
-    for (const evictId of survivingPaused.slice(OMNI_MAX_PAUSED_CARDS)) {
-      const key = String(evictId);
-      delete nextCache[key];
-      delete nextLastActive[key];
-      expiredIds.add(evictId);
-    }
+  for (const id of pausedEvictions(survivingPaused, nextLastActive, id => nextCache[id] || liveTabMap?.get(id))) {
+    delete nextCache[id];
+    delete nextLastActive[id];
+    expiredIds.add(id);
   }
 
   for (const id of activeIds) {
@@ -517,7 +552,7 @@ function omniMedia(action, value) {
     // ── 1. SPOTIFY WEB PLAYER ADAPTER ─────────────────────────────────────────
     // Never read <video>/<audio> duration on Spotify (avoids 7s looping Canvas bug).
     if (isSpotify) {
-      const playBtn = document.querySelector('[data-testid="control-button-playpause"]');
+      const playBtn = findSpotifyPlayButton();
       const nextBtn = document.querySelector('[data-testid="control-button-skip-forward"]');
       const prevBtn = document.querySelector('[data-testid="control-button-skip-back"]');
 
@@ -881,6 +916,14 @@ function omniMedia(action, value) {
       const ok = dispatchSpacebarToggle();
       const wasPlaying = navigator.mediaSession?.playbackState === "playing";
       return { ok, isPlaying: !wasPlaying, via: "space" };
+    }
+    if (action === "resumeSpotify") {
+      // After a discarded tab reloads, wait for the actual transport control.
+      // Never send a blind toggle that could pause an already resumed song.
+      if (location.hostname !== "open.spotify.com" || !playBtn || playBtn.disabled ||
+          playBtn.getAttribute("aria-disabled") === "true") return { ok: false };
+      if (!isSpotifyPlaying(playBtn)) playBtn.click();
+      return { ok: true };
     }
     if (action === "play") {
       if (isSpotifyPlaying(playBtn)) return { ok: true, isPlaying: true };

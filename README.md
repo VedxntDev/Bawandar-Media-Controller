@@ -4,6 +4,10 @@
 
 Tame the audio storm. Instant, ultra-minimal Chromium extension (Manifest V3) for managing simultaneous **Spotify Web Player**, **YouTube**, **YouTube Music**, and **HTML5** media tabs in **Dia / Chrome / Arc / Brave**.
 
+## New in 1.2.1
+
+The most recently paused Spotify Web Player keeps a place in the popup for three hours in the same browser session. You can watch other videos without losing that card. If the browser unloads Spotify, press Play to open the tab and request playback once the player is ready. Spotify may require sign-in or lose its playback position after a reload. Closing the tab, leaving Spotify or dismissing the card removes it.
+
 ## New in 1.2
 
 - The popup follows your system theme and shows the current Pause All shortcut when assigned.
@@ -46,7 +50,7 @@ To make shortcuts work even when Dia/Chrome is unfocused:
 - **Progress bar:** Click or drag to seek.
 - **Hover card → `Solo | Mute`:** `Solo` plays only that tab and pauses all others (`Resume All` restores them); `Mute` toggles tab-level mute.
 - **2+ playing tabs:** Toolbar badge shows the playing count and a subtle `Pause All` / `Resume All` footer appears.
-- **Smart auto-cleanup (no UI clutter):** Paused cards cap at the **4 most recent** (LRU; playing tabs are never capped) and auto-expire by media type — **3 hr** for Spotify/YouTube Music, **45 min** for YouTube/HTML5 videos, and **10 min** for YouTube Shorts. Any play/interaction renews the timer.
+- **Smart auto-cleanup (no UI clutter):** Keep up to **4 paused cards** (one slot prioritizes the most recent paused Spotify tab, the rest follow recency) and auto-expire by media type — **3 hr** for Spotify/YouTube Music, **45 min** for YouTube/HTML5 videos, and **10 min** for YouTube Shorts. Any play/interaction renews the timer.
 
 ## Automatic Audio Controls (Right-Click Toolbar Icon)
 No extra buttons inside the popup — right-click the Bawandar icon to toggle:
@@ -58,12 +62,12 @@ No extra buttons inside the popup — right-click the Bawandar icon to toggle:
 
 ## Regression tests
 
-Run from the repository root with Node.js and Playwright installed. Use `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium`, then `node tests/chromium.cjs`. Chromium loads the unpacked extension in a disposable profile. Local player fixtures exercise tab audio events, mid-roll ads, volume recovery, presets, themes and site controls. The tests also check the landing page at phone and desktop widths. Live service layouts and authenticated playback can differ.
+Run `node tests/retention.cjs` to check the media timeouts and paused card limit. Run the browser tests from the repository root with Node.js and Playwright installed. Use `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium`, then `node tests/chromium.cjs`. Chromium loads the unpacked extension in a disposable profile. Local player fixtures exercise tab audio events, mid-roll ads, volume recovery, presets, themes and site controls. The tests also check the landing page at phone and desktop widths. Live service layouts and authenticated playback can differ.
 
 ## Landing page
 
 GitHub Pages serves `docs/` from `main` with no build step. Open `docs/index.html` to preview locally. The [artwork notes](WEBSITE_ART.md) cover the illustrations, fonts and service marks.
 
-- Until the store listing is published, the install buttons open manual setup instructions and offer the verified v1.2.0 ZIP.
+- Until the store listing is published, the install buttons open manual setup instructions and offer the verified v1.2.1 ZIP.
 - At launch, set `STORE_URL` at the top of [docs/site.js](docs/site.js) to the Chrome Web Store listing URL. All three install buttons will link directly to the listing.
 - Run `node tests/website.cjs` after installing Playwright as above. Pass a URL as the first argument to check the deployed site instead.

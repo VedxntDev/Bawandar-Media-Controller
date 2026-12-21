@@ -170,10 +170,13 @@ async function refreshAllCandidateTabs() {
     ...pausedSet,
   ]);
 
-  const candidates = tabs.filter((t) => isCandidateMediaTab(t, trackedIds));
+  const candidates = tabs.filter((t) => isCandidateMediaTab(t, trackedIds) ||
+    (trackedIds.has(t.id) && isSpotifyPlayer(t)));
   const nextCache = {};
 
-  const results = await Promise.allSettled(candidates.map((t) => inspectTab(t)));
+  const results = await Promise.allSettled(candidates.map(async (tab) =>
+    withSpotifySnapshot(tab, await inspectTab(tab), pruned.cache[tab.id], trackedIds.has(tab.id))
+  ));
   for (const res of results) {
     if (res.status !== "fulfilled" || !res.value) continue;
     const item = res.value;
@@ -229,6 +232,8 @@ function scheduleTabRefresh(tabId, delayMs = 120) {
     pendingRefreshTimers.delete(tabId);
     try {
       const tab = await chrome.tabs.get(tabId);
+      const fresh = await inspectTab(tab);
+      // Read after the scan so another tab's pause during a slow scan isn't lost.
       const state = await getSessionState();
       const now = Date.now();
       const activeSet = new Set(state.activeIds);
@@ -237,7 +242,8 @@ function scheduleTabRefresh(tabId, delayMs = 120) {
       const lastActiveAt = { ...state.lastActiveAt };
       const key = String(tabId);
 
-      const item = await inspectTab(tab);
+      const item = withSpotifySnapshot(tab, fresh, state.cache[key],
+        activeSet.has(tabId) || pausedSet.has(tabId));
       const playingNow = Boolean(item && (item.isPlaying || tab.audible));
       const wasPlaying = Boolean(state.cache[key] && state.cache[key].isPlaying);
 
@@ -517,7 +523,33 @@ function watchPlayer() {
   attach();
 }
 
+// Activating an unloaded tab closes the popup. Finish that explicit Play
+// request in the worker and stop if navigation or a tab switch supersedes it.
+async function wakeSpotify(tabId) {
+  const tab = await chrome.tabs.get(tabId);
+  if (!isSpotifyPlayer(tab)) return;
+  if (tab.discarded || tab.frozen) {
+    await chrome.windows.update(tab.windowId, { focused: true });
+    await chrome.tabs.update(tabId, { active: true });
+  }
+  for (const delay of [0, 250, 500, 1000, 2000, 4000]) {
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    const current = await chrome.tabs.get(tabId);
+    if (!isSpotifyPlayer(current) || !current.active || current.audible) return;
+    if (current.discarded || current.status === "loading") continue;
+    const result = await executeTabAction(tabId, "resumeSpotify");
+    if (result?.ok) {
+      scheduleTabRefresh(tabId, 350);
+      return;
+    }
+  }
+}
+
 chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type === "wakeSpotify" && sender.url === chrome.runtime.getURL("popup.html") &&
+      Number.isInteger(message.tabId)) {
+    wakeSpotify(message.tabId).catch(() => {}); // The user may close the tab while it loads.
+  }
   if (message === "ad-change" && getSiteKind(sender.url) === "youtube") scheduleAudioAutomation(30);
   if (message === "recover" && sender.url === chrome.runtime.getURL("popup.html")) recoverVolumes();
 });
@@ -854,13 +886,27 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
       stateChanged = true;
     }
     if (changeInfo.url) {
-      state.cache[key].url = changeInfo.url;
+      if (state.cache[key].site === "spotify" && !isSpotifyPlayer(tab)) {
+        delete state.cache[key];
+        pausedSet.delete(tabId);
+        if (!tab.audible) {
+          activeSet.delete(tabId);
+          delete lastActiveAt[key];
+          if (nextLastId === tabId) nextLastId = null;
+        }
+      } else {
+        state.cache[key].url = changeInfo.url;
+      }
       stateChanged = true;
     }
   }
   if (stateChanged) {
+    if (isSpotifyPlayer(tab) && activeSet.has(tabId) && !tab.audible && !state.cache[key]) {
+      state.cache[key] = withSpotifySnapshot(tab, null, null, true);
+    }
     await saveSessionState({
       cache: state.cache,
+      ...(pausedSet.size !== state.pausedByBatch.length ? { pausedByBatch: [...pausedSet] } : {}),
       activeIds: Array.from(activeSet),
       dismissedIds: Array.from(dismissedSet),
       lastActiveAt,
