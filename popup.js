@@ -1,4 +1,4 @@
-// OmniMedia Controller — Instant Stale-While-Revalidate Popup UI
+// Bawandar — Instant Stale-While-Revalidate Popup UI
 
 const cardsEl = document.getElementById("cards");
 const emptyEl = document.getElementById("empty");
@@ -190,7 +190,7 @@ async function controlTabFast(tabId, action, value) {
     );
     return res && res[0] ? res[0].result : null;
   } catch (err) {
-    console.warn("[OmniMedia] control failed:", action, err);
+    console.warn("[Bawandar] control failed:", action, err);
     return null;
   }
 }

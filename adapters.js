@@ -1,4 +1,4 @@
-// OmniMedia Controller — shared helpers & MAIN-world media adapters.
+// Bawandar — shared helpers & MAIN-world media adapters.
 // Loaded via importScripts() in background.js and <script> in popup.html.
 
 const OMNI_CACHE_KEY = "mediaStateCacheV2";

@@ -1,6 +1,6 @@
-# OmniMedia Controller
+# Bawandar
 
-Instant, ultra-minimal macOS Now Playing–style Chromium extension (Manifest V3) for managing simultaneous **Spotify Web Player**, **YouTube**, **YouTube Music**, and **HTML5** media tabs in **Dia / Chrome / Arc / Brave**.
+Tame the audio storm. Instant, ultra-minimal Chromium extension (Manifest V3) for managing simultaneous **Spotify Web Player**, **YouTube**, **YouTube Music**, and **HTML5** media tabs in **Dia / Chrome / Arc / Brave**.
 
 ## Why It Opens Instantly (Zero 2-Second Lag)
 - **Stale-while-revalidate cache:** `background.js` keeps candidate media tabs pre-warmed in `chrome.storage.session`.

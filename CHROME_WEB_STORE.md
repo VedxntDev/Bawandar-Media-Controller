@@ -1,19 +1,19 @@
-# Chrome Web Store Submission Packet — OmniMedia Controller v1.1.0
+# Chrome Web Store Submission Packet — Bawandar v1.1.0
 
 Everything below is formatted to copy-paste directly into the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole).
 
 ---
 
 ## 1. Upload Package
-- **ZIP file:** `/Users/vedantbaghel/Projects/omnimedia-controller-cws-v1.1.0.zip`
+- **ZIP file:** `/Users/vedantbaghel/Projects/bawandar-cws-v1.1.0.zip`
 - **Contains only runtime files** (`manifest.json` at ZIP root, `adapters.js`, `background.js`, `popup.html`, `popup.css`, `popup.js`, `icons/icon{16,32,48,128}.png`). No `.git`, `.DS_Store`, `README.md`, or dev files.
 
 ---
 
 ## 2. Store Listing Tab
 
-- **Name:** `OmniMedia Controller` *(20/45 chars)*
-- **Summary:** `Instant, minimal macOS-style controller for simultaneous Spotify, YouTube, and HTML5 media tabs.` *(96/132 chars)*
+- **Name:** `Bawandar` *(8/45 chars)*
+- **Summary:** `Tame the audio storm. Instant, minimal control for Spotify, YouTube, Shorts & HTML5 tabs with smooth auto-ducking.` *(114/132 chars)*
 - **Category:** `Productivity` (or `Tools`)
 - **Language:** `English`
 - **Homepage / Support URL:** `https://github.com/VedxntDev/Media-Controller`
@@ -97,7 +97,7 @@ Discover and control active media tabs (play/pause, skip, seek, mute, solo, tab 
 
 ## 5. Submission Steps
 1. Open [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) (requires one-time $5 Google developer registration if not yet created).
-2. Click **New Item** → upload `/Users/vedantbaghel/Projects/omnimedia-controller-cws-v1.1.0.zip`.
+2. Click **New Item** → upload `/Users/vedantbaghel/Projects/bawandar-cws-v1.1.0.zip`.
 3. Fill in **Store Listing** from Section 2 and upload graphics from `store-assets/`.
 4. Fill in **Privacy** from Section 4 (paste the GitHub `PRIVACY.md` URL).
 5. Under **Distribution**, choose **Unlisted** (private link for testing) or **Public**.

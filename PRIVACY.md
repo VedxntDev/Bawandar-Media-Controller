@@ -1,11 +1,11 @@
-# Privacy Policy — OmniMedia Controller
+# Privacy Policy — Bawandar
 
 **Last updated:** December 21, 2026
 
-OmniMedia Controller is designed to work entirely on your device. We respect your privacy and do **not** collect, store, sell, or transmit any personal data.
+Bawandar is designed to work entirely on your device. We respect your privacy and do **not** collect, store, sell, or transmit any personal data.
 
 ## 1. Data Collected
-**None.** OmniMedia Controller does not collect analytics, browsing history, personally identifiable information, authentication credentials, or audio/video content.
+**None.** Bawandar does not collect analytics, browsing history, personally identifiable information, authentication credentials, or audio/video content.
 
 ## 2. How Permissions Are Used Locally
 All processing happens strictly inside your browser:
@@ -18,7 +18,7 @@ All processing happens strictly inside your browser:
 - **`contextMenus`**: Adds quick right-click toggles to the extension's toolbar icon.
 
 ## 3. Third-Party Services & Network Requests
-OmniMedia Controller makes **zero** network requests to any developer-owned server or third-party analytics/ad service. The only external URLs displayed in the popup are media artwork thumbnails provided directly by the site you are already viewing (for example, Spotify or YouTube album/video artwork).
+Bawandar makes **zero** network requests to any developer-owned server or third-party analytics/ad service. The only external URLs displayed in the popup are media artwork thumbnails provided directly by the site you are already viewing (for example, Spotify or YouTube album/video artwork).
 
 ## 4. Data Sharing & Retention
 No data leaves your browser. You can reset all saved preferences anytime by removing the extension or clearing extension storage in your browser settings.
