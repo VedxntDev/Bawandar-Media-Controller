@@ -68,6 +68,8 @@ Run `node tests/retention.cjs` to check the media timeouts and paused card limit
 
 GitHub Pages serves `docs/` from `main` with no build step. Open `docs/index.html` to preview locally. The [artwork notes](WEBSITE_ART.md) cover the illustrations, fonts and service marks.
 
+- The site starts in dark mode. The header toggles the palette, and the button on the artwork pauses motion. Both preferences stay in this browser. The site respects the system’s reduced motion setting.
+- Hover over the tornado or tap it for a gust. The vinyl record, volume meter and call controls share the same simulated Spotify player. No real media tabs are accessed by the page.
 - Until the store listing is published, the install buttons open manual setup instructions and offer the verified v1.2.1 ZIP.
 - At launch, set `STORE_URL` at the top of [docs/site.js](docs/site.js) to the Chrome Web Store listing URL. All three install buttons will link directly to the listing.
 - Run `node tests/website.cjs` after installing Playwright as above. Pass a URL as the first argument to check the deployed site instead.

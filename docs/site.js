@@ -4,6 +4,74 @@ const STORE_URL = "";
 const select = (selector, root = document) => root.querySelector(selector);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+const root = document.documentElement;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const canAnimate = () => !reducedMotion.matches && !root.dataset.paused;
+const themeButton = select("#theme");
+const motionButton = select("#motion");
+
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* Private browsing can disable storage. */
+  }
+}
+function describe(button, text) {
+  button.title = text;
+  button.setAttribute("aria-label", text);
+}
+function applyTheme(theme) {
+  const dark = theme === "dark";
+  root.dataset.theme = theme;
+  select('meta[name="theme-color"]').content = dark ? "#0b0c0d" : "#faf9f4";
+  describe(themeButton, dark ? "Switch to light mode" : "Switch to dark mode");
+}
+applyTheme(root.dataset.theme);
+// Start loading the alternate print on intent so that the wipe reveals the artwork.
+function prepareTheme() {
+  const print = new Image();
+  print.src = root.dataset.theme === "dark" ? "assets/storm.webp" : "assets/storm-night.webp";
+  return print;
+}
+themeButton.addEventListener("pointerenter", prepareTheme);
+themeButton.addEventListener("focus", prepareTheme);
+themeButton.onclick = () => {
+  const theme = root.dataset.theme === "dark" ? "light" : "dark";
+  const change = () => {
+    applyTheme(theme);
+    savePreference("bawandar-theme", theme);
+  };
+  if (!canAnimate() || !document.startViewTransition) return change();
+  const rect = themeButton.getBoundingClientRect();
+  root.style.setProperty("--sun-x", rect.x + rect.width / 2 + "px");
+  root.style.setProperty("--sun-y", rect.y + rect.height / 2 + "px");
+  const print = prepareTheme();
+  document.startViewTransition(async () => {
+    change();
+    // A failed image request should never prevent a palette change.
+    await print.decode().catch(() => {});
+  });
+};
+function updateMotionControl() {
+  if (!canAnimate()) {
+    delete root.dataset.intro;
+    for (const animation of document.getAnimations()) {
+      if (animation.id === "entrance") animation.cancel();
+    }
+  }
+  describe(motionButton, canAnimate() ? "Pause motion" : "Resume motion");
+  setIcon(motionButton, canAnimate());
+}
+motionButton.onclick = () => {
+  if (root.dataset.paused) delete root.dataset.paused;
+  else root.dataset.paused = "true";
+  savePreference("bawandar-motion", root.dataset.paused ? "paused" : "playing");
+  updateMotionControl();
+};
+updateMotionControl();
+reducedMotion.addEventListener("change", updateMotionControl);
+
 const menu = select("#menu");
 const menuToggle = select("#menu-toggle");
 function toggleMenu(open) {
@@ -93,9 +161,12 @@ for (let i = 0; i < 80; i++) {
   const bar = document.createElement("i");
   bar.style.height =
     12 + Math.abs(48 * Math.sin(i * 0.29) + 20 * Math.cos(i * 0.17) + 17 * Math.sin(i * 1.93)) + "%";
+  bar.style.setProperty("--period", 0.35 + 0.36 * Math.abs(Math.sin(i * 0.13)) + "s");
+  bar.style.setProperty("--offset", -i * 0.092 + "s");
   wave.append(bar);
 }
 function updateVolume() {
+  wave.classList.toggle("silent", !music.playing);
   const volume = music.playing ? (ducking ? 18 : 74) : 0;
   level.textContent = music.playing ? volume + "%" : "Paused";
   Array.from(wave.children).forEach((bar, i) => bar.classList.toggle("quiet", i >= volume * 0.8));
@@ -128,6 +199,9 @@ function render() {
     toggle.setAttribute("aria-label", (tab.playing ? "Pause " : "Play ") + tab.site);
     renderTime(tab);
   }
+  setIcon(recordButton, music.playing);
+  select("span", recordButton).textContent = music.playing ? "Pause Spotify" : "Resume Spotify";
+  select(".playlist").classList.toggle("stopped", !music.playing);
   const playing = tabs.filter((t) => t.playing).length;
   select(".batch span").textContent = playing ? playing + " playing" : "Paused";
   batch.textContent = playing ? "Pause all" : "Resume all";
@@ -179,9 +253,27 @@ for (const tab of tabs) {
       tab.index = (tab.index + tab.tracks.length + step) % tab.tracks.length;
       tab.elapsed = 0;
       render();
+      if (canAnimate()) {
+        select(".art", tab.node).animate(
+          [
+            { opacity: 0.3, transform: "rotateY(" + step * 90 + "deg)" },
+            { opacity: 1, transform: "rotateY(0)" },
+          ],
+          { id: "entrance", duration: 350, easing: "ease-out" },
+        );
+        select(".meta strong", tab.node).animate(
+          [
+            { opacity: 0, transform: "translateX(" + step * 14 + "px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { id: "entrance", duration: 300, easing: "ease-out" },
+        );
+      }
     };
   }
 }
+const recordButton = select("#record-toggle");
+recordButton.onclick = () => toggleTab(music);
 clipButton.onclick = () => toggleTab(clip);
 callButton.onclick = () => {
   onCall = !onCall;
@@ -210,6 +302,7 @@ batch.onclick = () => {
 render();
 let clock;
 new IntersectionObserver(([entry]) => {
+  entry.target.classList.toggle("in-view", entry.isIntersecting);
   clearInterval(clock);
   if (entry.isIntersecting) {
     clock = setInterval(() => {
@@ -262,3 +355,60 @@ for (const button of commands) {
     release = setTimeout(() => stage.classList.remove("pressed"), 180);
   };
 }
+
+// Animate on first entry only. All content is laid out and readable without JS.
+const entrances = new IntersectionObserver(
+  (entries, observer) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      if (!canAnimate()) continue;
+      const distance = target.matches(".key") ? 90 : 34;
+      target.animate(
+        [
+          { opacity: 0.18, translate: "0 " + distance + "px" },
+          { opacity: 1, translate: "0 0" },
+        ],
+        {
+          id: "entrance",
+          duration: 680,
+          delay: Number(target.dataset.delay || 0),
+          easing: "cubic-bezier(.19,1,.27,1)",
+          fill: "backwards",
+        },
+      );
+    }
+  },
+  { rootMargin: "0px 0px -5% 0px" },
+);
+for (const selector of [
+  ".services li",
+  ".intro",
+  ".panel",
+  ".console",
+  ".key-copy",
+  ".key",
+  ".command-list button",
+  ".faq h2",
+  "details",
+  ".ending .wrap",
+]) {
+  all(selector).forEach((item, index) => {
+    item.dataset.delay = String(index * 55);
+    entrances.observe(item);
+  });
+}
+
+const shortcuts = select("#shortcuts");
+const keyboard = select(".keyboard");
+shortcuts.addEventListener("pointermove", (event) => {
+  if (!canAnimate() || event.pointerType !== "mouse") return;
+  const box = stage.getBoundingClientRect();
+  const tilt = (point, start, size) => Math.min(1, Math.max(-1, (2 * (point - start)) / size - 1));
+  keyboard.style.setProperty("--rx", 38 - 11 * tilt(event.clientY, box.y, box.height) + "deg");
+  keyboard.style.setProperty("--ry", 13 * tilt(event.clientX, box.x, box.width) + "deg");
+});
+shortcuts.addEventListener("pointerleave", () => {
+  keyboard.style.removeProperty("--rx");
+  keyboard.style.removeProperty("--ry");
+});

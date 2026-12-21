@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,7 +8,27 @@
       name="description"
       content="Control music and videos across tabs from one browser extension. Bawandar lowers music for clips, pauses it for calls and brings it back when you're done."
     />
-    <meta name="theme-color" content="#faf8f1" />
+    <meta name="theme-color" content="#0b0c0d" />
+    <script>
+      // Apply the saved palette before the first paint, including on slow connections.
+      try {
+        if (localStorage.getItem("bawandar-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector('meta[name="theme-color"]').content = "#faf9f4";
+        }
+        if (localStorage.getItem("bawandar-motion") === "paused") {
+          document.documentElement.dataset.paused = "true";
+        }
+      } catch {
+        /* The defaults also work with storage disabled. */
+      }
+      if (
+        !document.documentElement.dataset.paused &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.documentElement.dataset.intro = "true";
+      }
+    </script>
     <meta property="og:title" content="Bawandar — Every tab. One remote." />
     <meta
       property="og:description"
@@ -19,7 +39,7 @@
     <meta property="og:url" content="https://vedxntdev.github.io/Bawandar-Media-Controller/" />
     <meta
       property="og:image"
-      content="https://vedxntdev.github.io/Bawandar-Media-Controller/assets/share.png"
+      content="https://vedxntdev.github.io/Bawandar-Media-Controller/assets/share-night.png"
     />
     <meta
       property="og:image:alt"
@@ -28,8 +48,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css" />
-    <script src="site.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=2" />
+    <script src="site.js?v=2" defer></script>
+    <script src="wind.js?v=2" defer></script>
   </head>
   <body id="top">
     <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -90,8 +111,30 @@
           <a href="https://github.com/VedxntDev/Bawandar-Media-Controller" class="github"
             ><img src="assets/github.svg" alt="" width="19" height="19" />GitHub</a
           >
+          <button type="button" id="theme" aria-label="Switch to light mode">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            >
+              <g class="sun">
+                <circle cx="12" cy="12" r="4.1" />
+                <path
+                  d="M12 1.5v2.1M12 20.4v2.1M1.5 12h2.1m16.8 0h2.1M4.6 4.6l1.5 1.5m11.8 11.8 1.5 1.5m0-14.8-1.5 1.5M6.1 17.9l-1.5 1.5"
+                />
+              </g>
+              <path
+                class="moon"
+                d="M20.8 14.1A9 9 0 0 1 9.9 3.2 9 9 0 1 0 20.8 14.1Z"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
           <a href="#install" class="btn small" data-install
-            >Get extension <svg aria-hidden="true"><use href="#arrow" /></svg
+            ><span class="extension">Get extension</span><span class="compact-install">Install</span>
+            <svg aria-hidden="true"><use href="#arrow" /></svg
           ></a>
           <button
             type="button"
@@ -108,16 +151,13 @@
     <main id="main">
       <section class="scene hero" aria-labelledby="hero-title">
         <div class="illustration" aria-hidden="true">
-          <img src="assets/storm.webp" width="1881" height="836" fetchpriority="high" alt="" />
-          <svg class="wind" viewBox="0 0 1881 836" preserveAspectRatio="none">
-            <path d="M1545 29C1173 -82 502 149 1005 292S2014 155 1715 88" />
-            <path d="M1574 328C1298 137 430 343 1043 458S2000 349 1600 314" />
-            <path d="M1421 441C1088 387 621 520 1071 604S1695 506 1555 452" />
-            <path d="M1351 577C1058 543 739 679 1032 703S1486 601 1419 576" />
-          </svg>
+          <div class="print"></div>
+          <canvas id="wind"></canvas>
         </div>
         <div class="wrap hero-content">
-          <h1 id="hero-title">Every tab.<br />One remote<span>.</span></h1>
+          <h1 id="hero-title">
+            <span>Every tab.</span> <span>One remote<span class="dot">.</span></span>
+          </h1>
           <p>
             Play, pause and skip without switching tabs. Bawandar automatically lowers your music for videos
             and pauses it for calls.
@@ -131,6 +171,9 @@
             >
           </div>
         </div>
+        <button type="button" id="motion" aria-label="Pause motion">
+          <svg aria-hidden="true"><use href="#pause" /></svg>
+        </button>
       </section>
 
       <div class="services">
@@ -224,6 +267,37 @@
             </div>
             <div class="call-state" role="status"></div>
           </article>
+
+          <article class="panel playlist">
+            <div class="playlist-copy">
+              <h3>Pick up where you paused.</h3>
+              <p>
+                Watching a two-hour film? Your last paused Spotify tab keeps its spot in Bawandar for three
+                hours. Leave the tab open and press play when you’re ready.
+              </p>
+              <button class="try" id="record-toggle">
+                <svg aria-hidden="true"><use href="#pause" /></svg><span>Pause Spotify</span>
+              </button>
+            </div>
+            <div class="deck" aria-hidden="true">
+              <div class="disc">
+                <div class="grooves"></div>
+                <div class="label">
+                  <svg viewBox="0 0 200 200">
+                    <defs><path id="rim" d="M100,100m-79,0a79,79 0 1,1 158,0a79,79 0 1,1 -158,0" /></defs>
+                    <text>
+                      <textPath href="#rim" textLength="495">
+                        BAWANDAR ✦ STEREO ✦ BAWANDAR ✦ STEREO ✦
+                      </textPath>
+                    </text>
+                  </svg>
+                  <img src="icon.png" alt="" width="42" height="42" />
+                  <b>33 ⅓</b>
+                </div>
+              </div>
+              <div class="arm"><div class="needle"></div></div>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -311,7 +385,7 @@
       </section>
       <section class="scene ending" id="install">
         <div class="illustration" aria-hidden="true">
-          <img loading="lazy" src="assets/calm.webp" width="2172" height="724" alt="" />
+          <div class="print"></div>
         </div>
         <div class="wrap">
           <h2>Quiet the storm.</h2>

@@ -1,6 +1,6 @@
 # Bawandar site artwork
 
-The two original illustrations were made with the built-in ImageGen tool. The site serves WebP versions. The share card is a 1200 × 630 rendering of the wordmark, headline and opening illustration.
+The two original illustrations were made with the built-in ImageGen tool. The site serves WebP versions. The [night share card](docs/assets/share-night.png) is a 1200 × 630 rendering of the wordmark, headline and opening illustration.
 
 ## [Storm](docs/assets/storm.webp)
 
@@ -11,6 +11,18 @@ An exceptionally detailed bold editorial screenprint illustration for a high-end
 The first illustration served as the reference image for the second.
 
 Create a matching second landscape in the very same screenprint series as the supplied tornado art, same warm off-white paper, near-black ink, vermilion sun, and exquisitely detailed vintage engraved hatching style. A wide cinematic panoramic landscape aspect ratio 3:1. The storm is now gone and everything is perfectly calm. No tornado. The focal point is a pair of vintage black hi-fi wired over-ear headphones lying peacefully on their side in the dry grass and rocks at the bottom RIGHT, close-up in perspective, their cable trailing off the right edge. They are a single large prominent object in the rightmost quarter of the picture. Behind this pair of headphones on the right a bold pure orange circle sun is setting behind layered rolling black etched mountains. Light, elegant, tranquil valley. Fine black silhouettes of a tiny flock of birds in the sky to the right. Keep ALL of the top left 60 percent blank, just empty warm ivory sky. The ground stays very low on the left side, a few low hills across the bottom 12 percent on the left. A fine art ink engraving, not a product photograph, strong blacks and elegant hatching. No text or symbols. No type, no UI, no frame. Full bleed to bottom.
+
+## Night artwork
+
+The built-in ImageGen tool created these two night editions from the original illustrations. The wind trails are drawn separately on a canvas. The prompts below describe the image edits.
+
+### [Storm at night](docs/assets/storm-night.webp)
+
+Create the NIGHT EDITION of this exact existing engraving for a dark themed website. Preserve the precise positioning of the tornado funnel, headphones, cassette tape, spinning black vinyl records with vermilion labels, sun and landscape and the entire composition, including the wide 2.25:1 panoramic canvas. Redraw the print as a breathtaking intricate SILVER AND IVORY fine-line etching of a spinning tornado at midnight on a near-black charcoal sky (#0e0f10). Bold, luminous white, smoky graphite and silver engraved winds sweep across one another, separated by black contrasting spiral bands. The vinyl records and headphones themselves remain black, with very fine silvery highlights and bright rim lighting. The large flat vermilion orange circle behind the storm remains intensely saturated orange, like a fiery orange moon. Add a delicate sprinkling of tiny orange hot ember flecks carried up around the right edge of the tornado. Dark mountainous landscape at the bottom, catching silver and vermilion light with fine white engraved outlines on the peaks, rich black ink foreground. Make the sky very dark solid soft black with just a handful of barely visible stars on the right. Leave the whole left 43% of the canvas perfectly quiet, empty uniform near-black, especially the left top corner. The landscape on the left stays in the bottom 9% strip. Same aesthetic as the original: detailed analog linocut screenprint engraving, subtle ink grain, rich high contrast print. No type or symbols, no UI, no frames or borders. No gradients of neon lighting.
+
+### [Calm at night](docs/assets/calm-night.webp)
+
+Make a NIGHT EDITION of image 1, the peaceful headphones at sunset landscape. Image 2 (tornado) is only a reference for the new colorway and style of engraving in the dark. Follow the first image exactly in layout and panoramic 3:1 aspect ratio. The storm is gone, the wind has calmed. Keep the beautiful detailed black headphones and cord on the ground at bottom right and the warm vermilion orange disc behind the mountains in their original positions. Re-engrave the image on rich solid soft black paper, black mountains with fine silver engraved details and traces of vermilion reflected light on the mountain peaks, studio headphones with exquisite silvery and ivory engraved details and delicate orange highlights. Sky is almost black with a few faint stars near the orange disc. Leave the left half above the landscape completely clean and near-black. The foreground landscape bleeds off the bottom edge. Bold high contrast print, silver fine line vintage etching. No tornado. No text, lettering or icons, no borders.
 
 ## Type and service marks
 
