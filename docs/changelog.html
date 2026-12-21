@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Changelog — Bawandar</title>
+    <meta
+      name="description"
+      content="Explore Bawandar’s release history, from our first media controls to keeping Spotify in reach for three hours."
+    />
+    <meta name="theme-color" content="#0b0c0d" />
+    <script>
+      // Apply the saved palette before the first paint, including on slow connections.
+      try {
+        if (localStorage.getItem("bawandar-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector('meta[name="theme-color"]').content = "#faf9f4";
+        }
+        if (localStorage.getItem("bawandar-motion") === "paused") {
+          document.documentElement.dataset.paused = "true";
+        }
+      } catch {
+        /* The defaults also work with storage disabled. */
+      }
+      if (
+        !document.documentElement.dataset.paused &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.documentElement.dataset.intro = "true";
+      }
+    </script>
+    <meta property="og:title" content="Changelog — Bawandar" />
+    <meta
+      property="og:description"
+      content="Read what changed in each release of the Bawandar browser extension and why we built it."
+    />
+    <link rel="canonical" href="https://vedxntdev.github.io/Bawandar-Media-Controller/changelog.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vedxntdev.github.io/Bawandar-Media-Controller/changelog.html" />
+    <meta
+      property="og:image"
+      content="https://vedxntdev.github.io/Bawandar-Media-Controller/assets/share-night.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Bawandar. Every tab. One remote. Records, a cassette and headphones spin in a tornado."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="icon.png" />
+    <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css?v=4" />
+    <link rel="stylesheet" href="changelog.css" />
+    <script src="site.js?v=3" defer></script>
+    <script src="changelog.js" defer></script>
+  </head>
+  <body id="top">
+    <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path
+            d="M5 19 19 5M5 5h14v14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            d="M5 5 19 19M19 5 5 19"
+          />
+        </symbol>
+        <symbol id="link" viewBox="0 0 24 24">
+          <path
+            d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header>
+      <div class="wrap nav-bar">
+        <a class="brand" href="index.html"><img src="icon.png" width="36" height="36" alt="" />Bawandar</a>
+        <nav aria-label="Main" id="menu">
+          <a href="index.html#features">Features</a>
+          <a href="index.html#shortcuts">Shortcuts</a>
+          <a href="index.html#faq">FAQ</a>
+          <a href="changelog.html" class="changelog-link" aria-current="page">Changelog</a>
+          <a href="privacy.html">Privacy Policy</a>
+        </nav>
+        <div class="nav-actions">
+          <a href="https://github.com/VedxntDev/Bawandar-Media-Controller" class="github"
+            ><img src="assets/github.svg" alt="" width="19" height="19" />GitHub</a
+          >
+          <button type="button" id="theme" aria-label="Switch to light mode">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            >
+              <g class="sun">
+                <circle cx="12" cy="12" r="4.1" />
+                <path
+                  d="M12 1.5v2.1M12 20.4v2.1M1.5 12h2.1m16.8 0h2.1M4.6 4.6l1.5 1.5m11.8 11.8 1.5 1.5m0-14.8-1.5 1.5M6.1 17.9l-1.5 1.5"
+                />
+              </g>
+              <path
+                class="moon"
+                d="M20.8 14.1A9 9 0 0 1 9.9 3.2 9 9 0 1 0 20.8 14.1Z"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <a href="index.html#install" class="btn small" data-install
+            ><span class="extension">Get extension</span><span class="compact-install">Install</span>
+            <svg aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+          <button
+            type="button"
+            id="menu-toggle"
+            aria-controls="menu"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <span role="status" class="copy-status"></span>
+      <div class="masthead">
+        <div class="journal">
+          <div class="heading">
+            <h1>Changelog<span class="dot">.</span></h1>
+            <p>What we changed in Bawandar and why.</p>
+          </div>
+          <div class="records" aria-hidden="true">
+            <div class="disc"><div class="grooves"></div></div>
+            <div class="disc"><div class="grooves"></div></div>
+            <div class="disc">
+              <div class="grooves"></div>
+              <div class="label">
+                <svg viewBox="0 0 200 200">
+                  <defs><path id="rim" d="M100,100m-79,0a79,79 0 1,1 158,0a79,79 0 1,1 -158,0" /></defs>
+                  <text>
+                    <textPath href="#rim" textLength="495">BAWANDAR ✦ STEREO ✦ BAWANDAR ✦ STEREO ✦</textPath>
+                  </text>
+                </svg>
+                <img src="icon.png" alt="" width="42" height="42" />
+                <b>33 ⅓</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="journal archive">
+        <nav class="release-index" aria-label="Releases">
+          <strong>Releases</strong>
+          <a href="#v1.2.1">v1.2.1 <span>Latest</span></a>
+          <a href="#v1.2.0">v1.2.0</a>
+          <a href="#v1.1.0">v1.1.0</a>
+        </nav>
+        <div class="entries">
+          <article id="v1.2.1" aria-labelledby="spotify">
+            <div class="byline">
+              <span>v1.2.1</span>
+              <time datetime="2026-12-22">December 22, 2026</time>
+              <a class="permalink" href="#v1.2.1" aria-label="Link to version 1.2.1">
+                <svg aria-hidden="true"><use href="#link" /></svg><span>Link</span>
+              </a>
+            </div>
+            <h2 id="spotify">Three hours to come back to Spotify</h2>
+            <p>
+              You pause a playlist for a long YouTube interview. An hour and a few clips later, you open
+              Bawandar to resume the music. Spotify is still open, but its card is gone.
+            </p>
+            <p>
+              Spotify already had a three-hour timer. The problem was space. We kept only the four most
+              recently paused players, so four newer tabs could push your playlist out of the popup.
+            </p>
+            <p>
+              Now we <strong>reserve one of those four spots for Spotify</strong>. Your most recently paused
+              Spotify tab stays in the popup for up to three hours. Leave it open in the same browser session
+              and press <strong>Play</strong> when you’re ready.
+            </p>
+            <p>
+              If your browser put the tab to sleep, pressing Play wakes it and asks Spotify to resume. After a
+              reload, Spotify may ask you to sign in again or lose your exact place in the track.
+            </p>
+          </article>
+          <article id="v1.2.0" aria-labelledby="volume">
+            <div class="byline">
+              <span>v1.2.0</span>
+              <time datetime="2026-12-22">December 22, 2026</time>
+              <a class="permalink" href="#v1.2.0" aria-label="Link to version 1.2.0">
+                <svg aria-hidden="true"><use href="#link" /></svg><span>Link</span>
+              </a>
+            </div>
+            <h2 id="volume">A better balance between music and video</h2>
+            <p>
+              A backing track that sounds just right under a travel clip can drown out a softly spoken
+              tutorial. We added a way to choose how far your music fades when a video starts.
+            </p>
+            <p>
+              Right-click the toolbar icon and open <strong>Duck level</strong>. Choose Subtle (30%), Balanced
+              (18%) or Deep (8%). The default, Adaptive, adjusts for the length of the video. These are
+              ceilings, so quieter music stays quiet.
+            </p>
+            <h3>When an ad interrupts</h3>
+            <p>
+              We now check for ads when YouTube changes players mid-video. Bawandar can bring the music back
+              during the ad and lower it again when the video returns. We also added a recovery check when you
+              reopen the popup, in case your music got stuck at a lower volume.
+            </p>
+            <h3>More players and a choice about access</h3>
+            <p>
+              We added controls tailored to Apple Music, SoundCloud, Netflix, Prime Video, Instagram and X. On
+              other sites, you can jump to a tab or mute it first, then grant playback access for that site
+              when you need it.
+            </p>
+            <p>
+              The popup now follows your system’s light or dark theme and shows your assigned
+              <strong>Pause All</strong> shortcut.
+            </p>
+          </article>
+          <article id="v1.1.0" aria-labelledby="first">
+            <div class="byline">
+              <span>v1.1.0</span>
+              <time datetime="2026-12-21">December 21, 2026</time>
+              <a class="permalink" href="#v1.1.0" aria-label="Link to version 1.1.0">
+                <svg aria-hidden="true"><use href="#link" /></svg><span>Link</span>
+              </a>
+            </div>
+            <h2 id="first">One remote for every tab</h2>
+            <p>
+              We started with a small frustration. You’re in the middle of writing when a second tab starts
+              playing audio. Finding the right tab to pause takes you away from your work.
+            </p>
+            <p>
+              Our first release, originally called OmniMedia Controller, brought Spotify, YouTube, YouTube
+              Music and standard web players into one popup. You could skip a song, drag the playhead or use
+              <strong>Solo</strong> to hear just one tab. A keyboard shortcut let you pause everything at
+              once.
+            </p>
+            <p>
+              We also taught Bawandar to lower music when a video starts and pause it when a call tab plays
+              audio. When the call goes quiet, your music can pick up again.
+            </p>
+            <a class="story-link" href="index.html#shortcuts"
+              >Try the keyboard shortcuts <svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="index.html"><img width="32" height="32" src="icon.png" alt="" />Bawandar</a>
+        <nav aria-label="Footer">
+          <a href="https://github.com/VedxntDev/Bawandar-Media-Controller">GitHub</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="https://github.com/VedxntDev/Bawandar-Media-Controller/issues">Support</a>
+        </nav>
+        <a href="#top" class="back"
+          >Back to top <svg aria-hidden="true"><use href="#arrow" /></svg
+        ></a>
+      </div>
+    </footer>
+    <dialog id="setup" aria-labelledby="setup-title">
+      <button class="close" aria-label="Close instructions">
+        <svg aria-hidden="true"><use href="#close" /></svg>
+      </button>
+      <img src="icon.png" width="42" height="42" alt="" />
+      <h2 id="setup-title">Get Bawandar</h2>
+      <p>Until the Chrome Web Store listing is live, you can install the extension manually on desktop.</p>
+      <ol>
+        <li>Download and unzip the extension. Keep the extracted folder on your computer.</li>
+        <li>
+          Open <code>chrome://extensions</code> in Chrome, or the extensions page in your Chromium browser.
+        </li>
+        <li>
+          Enable <strong>Developer mode</strong>, choose <strong>Load unpacked</strong> and select the
+          extracted folder.
+        </li>
+      </ol>
+      <a class="btn" href="bawandar-1.2.1.zip" download>Download ZIP <span>v1.2.1</span></a>
+    </dialog>
+  </body>
+</html>

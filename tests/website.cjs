@@ -4,6 +4,97 @@ const { pathToFileURL } = require("node:url");
 const { resolve } = require("node:path");
 const { chromium } = require("playwright");
 
+async function checkChangelog(page, home) {
+  const q = (selector) => page.locator(selector);
+  const nextToFAQ = q('#menu a[href="#faq"] + a');
+  assert.equal(await nextToFAQ.textContent(), "Changelog");
+  const blog = new URL("changelog.html", home).href;
+  await q("#theme").click();
+  await nextToFAQ.click();
+  await page.waitForURL(blog);
+  assert.equal(await q("html").getAttribute("data-theme"), "light");
+  assert.equal(await q("#menu [aria-current='page']").textContent(), "Changelog");
+  await q("#theme").click();
+  await page.evaluate(() => document.fonts.ready);
+  const releases = await q(".entries article").evaluateAll((nodes) => nodes.map((node) => node.id));
+  assert.equal(releases[0], "v" + require("../manifest.json").version);
+  assert.deepEqual(releases.slice(-3), ["v1.2.1", "v1.2.0", "v1.1.0"]);
+  assert.deepEqual(
+    await q(".release-index a").evaluateAll((nodes) => nodes.map((node) => node.hash.slice(1))),
+    releases,
+  );
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      "changelog overflow at " + width,
+    );
+    assert(
+      await q(".heading h1").evaluate(
+        (el) => el.offsetHeight < 1.2 * parseFloat(getComputedStyle(el).fontSize),
+      ),
+    );
+  }
+  // Avoid overwriting the system clipboard while testing the share controls.
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copied = text;
+        },
+      },
+    }),
+  );
+  for (const version of releases) {
+    const link = q('.release-index a[href="#' + version + '"]');
+    await link.click();
+    await page.waitForURL(blog + "#" + version);
+    await page.waitForFunction(
+      (id) => document.querySelector(".release-index [aria-current]")?.hash === "#" + id,
+      version,
+    );
+    const post = q('article[id="' + version + '"]');
+    assert(await post.locator("time").getAttribute("datetime"));
+    await post.locator(".permalink").click();
+    assert.equal(await page.evaluate(() => window.copied), blog + "#" + version);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(blog + "#v1.2.0");
+  await page.reload();
+  await page.waitForFunction(
+    () => document.querySelector(".release-index [aria-current]")?.hash === "#v1.2.0",
+  );
+  await q('.release-index a[href="#v1.2.1"]').click();
+  await page.waitForURL(blog + "#v1.2.1");
+  assert(
+    await q("article h2")
+      .first()
+      .evaluate(
+        (el) =>
+          el.getBoundingClientRect().top >
+          document.querySelector(".release-index").getBoundingClientRect().bottom,
+      ),
+  );
+  const install = q("header [data-install]");
+  if (!(await install.getAttribute("href")).startsWith("https://chromewebstore.google.com/")) {
+    await install.click();
+    assert.equal(
+      await q("#setup[open] [download]").getAttribute("href"),
+      "bawandar-" + require("../manifest.json").version + ".zip",
+    );
+    await page.keyboard.press("Escape");
+  }
+  await q("#menu-toggle").click();
+  await q('#menu a[href="index.html#faq"]').click();
+  await page.waitForURL(new URL("index.html#faq", home).href);
+  await q("#menu-toggle").click();
+  await nextToFAQ.click();
+  await page.waitForURL(blog);
+  await q("header .brand").click();
+  await page.waitForURL(new URL("index.html", home).href);
+  assert.equal(await q("html").getAttribute("data-theme"), "dark");
+}
+
 async function verify(browser) {
   const url = process.argv[2] || pathToFileURL(resolve(__dirname, "../docs/index.html")).href;
   const page = await browser.newPage({ reducedMotion: "reduce" });
@@ -45,6 +136,7 @@ async function verify(browser) {
     const bottom = await q(".hero").evaluate((e) => e.getBoundingClientRect().bottom);
     assert(Math.abs(bottom - height) < 12, "hero should fill the opening screen at " + width);
   }
+  await checkChangelog(page, url);
   await page.setViewportSize({ width: 390, height: 844 });
   await q("#menu-toggle").click();
   await q("#menu a[href='#features']").click();

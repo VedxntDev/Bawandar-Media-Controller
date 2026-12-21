@@ -48,8 +48,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=2" />
-    <script src="site.js?v=2" defer></script>
+    <link rel="stylesheet" href="style.css?v=4" />
+    <script src="site.js?v=3" defer></script>
+    <script src="home.js?v=2" defer></script>
     <script src="wind.js?v=2" defer></script>
   </head>
   <body id="top">
@@ -106,6 +107,8 @@
           <a href="#features">Features</a>
           <a href="#shortcuts">Shortcuts</a>
           <a href="#faq">FAQ</a>
+          <a href="changelog.html" class="changelog-link">Changelog</a>
+          <a href="privacy.html">Privacy Policy</a>
         </nav>
         <div class="nav-actions">
           <a href="https://github.com/VedxntDev/Bawandar-Media-Controller" class="github"
@@ -179,16 +182,22 @@
       <div class="services">
         <div class="wrap">
           <span>Works with</span>
-          <ul aria-label="Supported sites">
-            <li><img src="assets/spotify.svg" width="110" height="34" alt="Spotify" /></li>
-            <li><img src="assets/youtube.svg" width="115" height="26" alt="YouTube" /></li>
-            <li class="music"><img src="assets/apple.svg" alt="Apple" width="26" height="26" />Music</li>
-            <li><img src="assets/netflix.svg" width="103" height="28" alt="Netflix" /></li>
-            <li class="cloud"><img src="assets/soundcloud.svg" alt="" width="37" height="37" />SoundCloud</li>
-            <li class="meet">
-              <img src="assets/google-meet.svg" alt="" width="34" height="27" />Google Meet
-            </li>
-          </ul>
+          <div class="service-window">
+            <div class="service-track">
+              <ul aria-label="Supported sites">
+                <li><img src="assets/spotify.svg" width="110" height="34" alt="Spotify" /></li>
+                <li><img src="assets/youtube.svg" width="115" height="26" alt="YouTube" /></li>
+                <li class="music"><img src="assets/apple.svg" alt="Apple" width="26" height="26" />Music</li>
+                <li><img src="assets/netflix.svg" width="103" height="28" alt="Netflix" /></li>
+                <li class="cloud">
+                  <img src="assets/soundcloud.svg" alt="" width="37" height="37" />SoundCloud
+                </li>
+                <li class="meet">
+                  <img src="assets/google-meet.svg" alt="" width="34" height="27" />Google Meet
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -376,9 +385,7 @@
               from media sites. There’s no analytics service.
             </p>
             <p>
-              <a href="https://github.com/VedxntDev/Bawandar-Media-Controller/blob/main/PRIVACY.md"
-                >Read the privacy policy</a
-              >
+              <a href="privacy.html">Read the privacy policy</a>
             </p>
           </details>
         </div>
@@ -400,7 +407,7 @@
         <a class="brand" href="#top"><img width="32" height="32" src="icon.png" alt="" />Bawandar</a>
         <nav aria-label="Footer">
           <a href="https://github.com/VedxntDev/Bawandar-Media-Controller">GitHub</a>
-          <a href="https://github.com/VedxntDev/Bawandar-Media-Controller/blob/main/PRIVACY.md">Privacy</a>
+          <a href="privacy.html">Privacy</a>
           <a href="https://github.com/VedxntDev/Bawandar-Media-Controller/issues">Support</a>
         </nav>
         <a href="#top" class="back"

@@ -1,0 +1,336 @@
+.copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.journal {
+  width: min(100% - 2 * var(--gutter), 70rem);
+  margin-inline: auto;
+}
+.masthead {
+  overflow: hidden;
+  background: var(--stage);
+  border-bottom: 1px solid var(--stroke);
+}
+.masthead .journal {
+  position: relative;
+  min-height: clamp(235px, 22vw, 325px);
+  display: flex;
+  align-items: center;
+}
+.heading {
+  padding-block: 48px;
+}
+.heading h1 {
+  font-size: clamp(4.25rem, 7.6vw, 7.25rem);
+  line-height: 1.05;
+}
+.heading p {
+  margin-top: 16px;
+  font-size: clamp(1rem, 1.55vw, 1.375rem);
+}
+/* Three vinyl records fan out like the sleeves in a record bin. */
+.records {
+  position: absolute;
+  width: min(35%, max(26vw, 270px));
+  aspect-ratio: 1;
+  right: 11%;
+  top: 16%;
+  transform: rotate(-13deg);
+}
+.records .disc {
+  inset: 0;
+  box-shadow:
+    0 0 0 2px #050505,
+    -8px 0 30px #0007;
+}
+.records .grooves {
+  background: repeating-radial-gradient(
+    circle closest-side,
+    #080808 0 0.45px,
+    #313235 0.95px,
+    #0a0a0a 1.5px,
+    #202020 2.2px,
+    #080808 2.85px
+  );
+}
+.records .disc:first-child {
+  translate: 51% 0;
+}
+.records .disc:nth-child(2) {
+  translate: 26% 0;
+}
+.records .label {
+  animation: none;
+  rotate: -18deg;
+}
+.records .label b {
+  font-size: clamp(0.65rem, 1vw, 1rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro] .records .disc {
+    animation: fan-out 0.95s cubic-bezier(0.2, 0.8, 0.22, 1) backwards;
+  }
+  [data-intro] .records .label {
+    animation: cue 1.25s cubic-bezier(0.2, 0.8, 0.22, 1) backwards;
+  }
+  @keyframes fan-out {
+    from {
+      translate: 7% 20%;
+    }
+  }
+  @keyframes cue {
+    from {
+      rotate: -140deg;
+    }
+  }
+}
+
+.archive {
+  display: grid;
+  grid-template-columns: 23% minmax(0, 1fr);
+  gap: 6%;
+  padding-block: clamp(44px, 5vw, 84px) clamp(70px, 8vw, 132px);
+  align-items: start;
+}
+.release-index {
+  display: grid;
+  position: sticky;
+  top: 3rem;
+  align-items: start;
+  gap: 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.release-index strong {
+  font-weight: 610;
+  margin-bottom: 18px;
+  line-height: 2;
+}
+.release-index a {
+  color: var(--gray);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  position: relative;
+  padding: 11px 20px;
+  border-left: 2px solid var(--stroke);
+}
+.release-index a[aria-current] {
+  border-color: var(--orange);
+  color: var(--ink);
+  font-weight: 610;
+}
+.release-index span {
+  font-size: 0.75rem;
+  font-weight: 575;
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  padding: 1px 8px;
+  border-radius: 5px;
+}
+.entries {
+  min-width: 0;
+  max-width: 45rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  font-weight: 420;
+  line-height: 1.67;
+  letter-spacing: -0.013em;
+}
+.entries article {
+  scroll-margin-top: 28px;
+}
+.entries article + article {
+  border-top: 1px solid var(--stroke);
+  margin-top: clamp(40px, 5vw, 72px);
+  padding-top: clamp(40px, 5vw, 72px);
+}
+.byline,
+.permalink,
+.story-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--small);
+  font-weight: 500;
+  color: var(--gray);
+}
+.byline {
+  gap: 16px;
+}
+.byline > span {
+  color: var(--hover, #af3505);
+  font-weight: 630;
+}
+.byline time {
+  border-left: 1px solid var(--stroke);
+  padding-left: 16px;
+  line-height: 1.15;
+}
+.permalink {
+  margin-left: auto;
+  min-height: 36px;
+  padding-left: 6px;
+}
+.story-link {
+  width: fit-content;
+  font-size: 1rem;
+  color: var(--ink);
+  margin-top: 1.5em;
+}
+.permalink:hover,
+.story-link:hover,
+.permalink.copied {
+  color: var(--hover, #af3505);
+}
+.entries h2 {
+  font-size: clamp(2.15rem, 3.55vw, 3.3rem);
+  line-height: 1.08;
+  margin-block: 17px 23px;
+}
+.entries h3 {
+  font-size: 1.28em;
+  margin-block: 1.35em 0.5em;
+  line-height: 1.2;
+}
+.entries p {
+  color: color-mix(in srgb, var(--ink) 40%, var(--gray));
+  max-width: none;
+}
+.entries p + p {
+  margin-top: 1em;
+}
+.entries strong {
+  color: var(--ink);
+  font-weight: 605;
+}
+footer {
+  border-top: 1px solid var(--stroke);
+}
+@media (max-width: 960px) {
+  .records {
+    right: 10%;
+    top: 22%;
+  }
+  .release-index a {
+    padding-left: 13px;
+    gap: 8px;
+  }
+  .archive {
+    grid-template-columns: 22% minmax(0, 1fr);
+    gap: 5%;
+  }
+}
+@media (max-width: 760px) {
+  .masthead .journal {
+    min-height: 200px;
+  }
+  .heading h1 {
+    font-size: clamp(2.7rem, 9.3vw, 4.25rem);
+  }
+  .heading p {
+    margin-top: 10px;
+    max-width: 19em;
+    text-wrap: balance;
+  }
+  .records {
+    top: 25%;
+    right: 2%;
+    width: 36%;
+  }
+  .archive {
+    display: block;
+    padding-top: 0;
+  }
+  .release-index {
+    display: flex;
+    align-items: center;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+    overflow-x: auto;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--stroke);
+    gap: 24px;
+  }
+  .entries article {
+    scroll-margin-top: 64px;
+  }
+  .release-index strong {
+    margin: 0 auto 0 0;
+  }
+  .release-index a {
+    padding: 17px 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: 0;
+  }
+  .release-index span {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .masthead .journal {
+    min-height: 172px;
+  }
+  .heading {
+    padding-block: 38px;
+  }
+  .heading h1 {
+    font-size: 11.2vw;
+  }
+  .heading p {
+    font-size: 1rem;
+    max-width: 54vw;
+    text-wrap: pretty;
+    line-height: 1.4;
+  }
+  .records {
+    top: 18%;
+    right: -16%;
+    width: 49%;
+  }
+  .records .label b {
+    font-size: 2vw;
+  }
+  .release-index {
+    gap: 5vw;
+    font-size: 0.92rem;
+    margin-bottom: 26px;
+  }
+  .byline,
+  .permalink {
+    gap: 10px;
+    font-size: 0.835rem;
+  }
+  .byline time {
+    padding-left: 10px;
+  }
+  .permalink {
+    gap: 6px;
+  }
+  .entries h2 {
+    font-size: clamp(1.9rem, 8.6vw, 2.5rem);
+    margin-block: 12px 18px;
+  }
+}
+@media (max-width: 365px) {
+  .release-index {
+    gap: 4vw;
+  }
+  .heading p {
+    font-size: 0.93rem;
+  }
+  .byline,
+  .permalink {
+    font-size: 0.79rem;
+  }
+  .byline {
+    gap: 7px;
+  }
+  .permalink {
+    padding-left: 2px;
+  }
+}
