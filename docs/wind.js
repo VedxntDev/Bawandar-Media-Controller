@@ -71,7 +71,7 @@
       const tailX = s.x + Math.cos(tailAngle) * radius;
       const fade = Math.min(1, (Math.min(x, tailX) - 742) / 98, (795 - y) / 50);
       if (fade <= 0) continue;
-      const color = s.orange ? (dark ? "#ff6d29" : "#e84108") : dark ? "#fff0d9" : "#252017";
+      const color = s.orange ? (dark ? "#cca452" : "#8c661a") : dark ? "#fff0d9" : "#252017";
       if (s.ribbon) {
         const tailY = cy + Math.sin(tailAngle) * s.depth + (tailX - s.x) * s.bank;
         const trail = ctx.createLinearGradient(x, y, tailX, tailY);

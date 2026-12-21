@@ -9,11 +9,11 @@
   --ink: #181815;
   --gray: #575750;
   --stroke: #dad9d1;
-  --orange: #ff5217;
+  --orange: #8c661a;
   --body: clamp(1rem, 1.35vw, 1.25rem);
   --nav-height: clamp(76px, 6vw, 98px);
-  --storm: url(assets/storm.webp);
-  --calm: url(assets/calm.webp);
+  --storm: url(assets/storm.webp?v=2);
+  --calm: url(assets/calm.webp?v=2);
   --panel: #f0efe8;
   --inset: #eeede6;
   --halftone: #29271820;
@@ -34,13 +34,13 @@
   --ink: #f8f5ec;
   --gray: #bcbcb9;
   --stroke: #303133;
-  --orange: #ff591c;
-  --storm: url(assets/storm-night.webp);
-  --calm: url(assets/calm-night.webp);
+  --orange: #cca452;
+  --storm: url(assets/storm-night.webp?v=2);
+  --calm: url(assets/calm-night.webp?v=2);
   --panel: #1b1c1e;
   --inset: #18191c;
   --halftone: #fff2;
-  --ring: #ffb49038;
+  --ring: #d9b96f38;
   --stage: #0b0c0d;
   --print-filter: none;
   --blend: normal;
@@ -108,8 +108,8 @@ svg {
   height: 0;
 }
 ::selection {
-  background: #ffb896;
-  color: #121210;
+  background: #e6cfa0;
+  color: #141005;
 }
 .wrap {
   margin-inline: var(--gutter);
@@ -235,7 +235,7 @@ nav a,
 nav a:hover,
 .github:hover,
 .back:hover {
-  color: #c43a05;
+  color: #7d5b14;
 }
 #menu-toggle {
   display: none;
@@ -958,9 +958,9 @@ h1 .dot {
   color: white;
 }
 .command-list button[aria-pressed="true"] kbd {
-  border-color: #ff6e39;
-  color: #ff895e;
-  background: #ff521710;
+  border-color: #cca452;
+  color: #d9b96f;
+  background: #cca45214;
 }
 .command-list span {
   display: flex;
@@ -1029,16 +1029,16 @@ kbd {
     transform var(--ease);
 }
 .key.letter {
-  background: linear-gradient(160deg, #ff7543, #ff4e10);
+  background: linear-gradient(160deg, #d8b86d, #b89143);
   width: 4.35em;
-  color: #181816;
-  border-color: #ff8b63;
+  color: #141005;
+  border-color: #e4c989;
   box-shadow:
-    0 0.08em #e94703,
-    0 0.18em #e3480d,
-    0 0.3em #de420d,
-    0 0.44em #c13908,
-    0 0.6em #ae3305,
+    0 0.08em #a68236,
+    0 0.18em #99762f,
+    0 0.3em #8a6827,
+    0 0.44em #75581f,
+    0 0.6em #614817,
     0 0.8em 0.08em #080808,
     0 1em 1em #000a;
   font-weight: 650;
@@ -1089,7 +1089,7 @@ summary:after {
 }
 details[open] summary:after {
   transform: rotate(45deg);
-  color: #dc440b;
+  color: #7d5b14;
 }
 details p {
   margin-bottom: 20px;
@@ -1629,11 +1629,11 @@ video {
 [data-theme="dark"] nav a:hover,
 [data-theme="dark"] .back:hover,
 [data-theme="dark"] .github:hover {
-  color: #ff834d;
+  color: #d9b96f;
 }
 [data-theme="dark"] .btn {
   background: var(--orange);
-  color: #101010;
+  color: #141005;
 }
 [data-theme="dark"] .btn img {
   filter: none;
@@ -1645,7 +1645,7 @@ video {
   color: var(--paper);
 }
 [data-theme="dark"] .btn:hover {
-  background: #ff7946;
+  background: #d8b86d;
 }
 [data-theme="dark"] .watch:hover svg {
   color: #151412;
@@ -1841,8 +1841,8 @@ video {
 }
 .label {
   inset: 33%;
-  background: #ff5217;
-  color: #100f0e;
+  background: #cca452;
+  color: #141005;
   overflow: hidden;
   box-shadow:
     0 0 0 3px #030303,
@@ -1863,7 +1863,7 @@ video {
   content: "";
   inset: 47%;
   background: #050505;
-  border: 1px solid #ee9b75;
+  border: 1px solid #e6cfa0;
 }
 .label img {
   width: 23%;
@@ -2061,10 +2061,10 @@ summary {
   transition: color var(--ease);
 }
 summary:hover {
-  color: var(--hover, #b03500);
+  color: var(--hover, #7d5b14);
 }
 [data-theme="dark"] {
-  --hover: #ff895e;
+  --hover: #d9b96f;
 }
 details[open] p {
   animation: unfold 0.32s ease-out;
@@ -2190,7 +2190,7 @@ details[open] p {
 }
 @media (max-width: 760px) {
   #menu [aria-current="page"] {
-    color: var(--hover, #af3505);
+    color: var(--hover, #7d5b14);
   }
   .changelog-link::before {
     float: right;

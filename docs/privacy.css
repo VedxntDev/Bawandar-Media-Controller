@@ -104,12 +104,12 @@
   text-wrap: pretty;
 }
 .policy h2 span {
-  color: var(--hover, #af3505);
+  color: var(--hover, #7d5b14);
   margin-right: 0.2em;
   font-variant-numeric: tabular-nums;
 }
 .policy li::marker {
-  color: var(--hover, #af3505);
+  color: var(--hover, #7d5b14);
 }
 .policy strong {
   color: var(--ink);
@@ -145,7 +145,7 @@
   transition: color var(--ease);
 }
 .policy article a:hover {
-  color: var(--hover, #af3505);
+  color: var(--hover, #7d5b14);
 }
 footer {
   border-top: 1px solid var(--stroke);

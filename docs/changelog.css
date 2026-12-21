@@ -161,7 +161,7 @@
   gap: 16px;
 }
 .byline > span {
-  color: var(--hover, #af3505);
+  color: var(--hover, #7d5b14);
   font-weight: 630;
 }
 .byline time {
@@ -183,7 +183,7 @@
 .permalink:hover,
 .story-link:hover,
 .permalink.copied {
-  color: var(--hover, #af3505);
+  color: var(--hover, #7d5b14);
 }
 .entries h2 {
   font-size: clamp(2.15rem, 3.55vw, 3.3rem);
