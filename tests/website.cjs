@@ -217,8 +217,52 @@ async function verify(browser) {
   assert(await windMoved());
   await q("#theme").click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+  const services = q(".services");
+  await services.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector(".services").classList.contains("running"));
+  const ticker = await services.evaluate(async (node) => {
+    const track = node.querySelector(".service-track");
+    const lists = [...node.querySelectorAll("ul")];
+    const start = getComputedStyle(track).transform;
+    await new Promise((done) => setTimeout(done, 250));
+    const moved = getComputedStyle(track).transform;
+    return {
+      listCount: lists.length,
+      hiddenCopy: lists[1]?.getAttribute("aria-hidden"),
+      equalWidths:
+        Math.abs(lists[0].getBoundingClientRect().width - lists[1].getBoundingClientRect().width) <= 1,
+      moved: start !== moved,
+    };
+  });
+  assert.equal(ticker.listCount, 2);
+  assert.equal(ticker.hiddenCopy, "true");
+  assert(ticker.equalWidths, "service lists must share one width for seamless looping");
+  assert(ticker.moved, "the service ticker should scroll");
+  const hoveredItem = q(".services ul").first().locator("li").nth(1);
+  const itemBox = await hoveredItem.boundingBox();
+  await page.mouse.move(itemBox.x + itemBox.width / 2, itemBox.y + itemBox.height / 2);
+  await page.waitForFunction(() => document.querySelector(".services").classList.contains("holding"));
+  const pausedState = await services.evaluate(async (node) => {
+    const track = node.querySelector(".service-track");
+    const active = node.querySelector("li.highlight");
+    const before = getComputedStyle(track).transform;
+    await new Promise((done) => setTimeout(done, 250));
+    return {
+      playState: getComputedStyle(track).animationPlayState,
+      stayedPaused: before === getComputedStyle(track).transform,
+      hasHighlight: Boolean(active),
+      bufferAnim: active ? getComputedStyle(active, "::before").animationName : "",
+    };
+  });
+  assert.equal(pausedState.playState, "paused");
+  assert(pausedState.stayedPaused, "hovering should pause the ticker");
+  assert(pausedState.hasHighlight && pausedState.bufferAnim === "service-buffer");
+  await page.mouse.move(10, 10);
+  await page.waitForFunction(() => !document.querySelector(".services").classList.contains("holding"));
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert(await q("#wind").isHidden());
+  await page.waitForFunction(() => !document.querySelector(".services").classList.contains("running"));
+  assert(await q(".services ul[aria-hidden]").isHidden());
   assert.deepEqual(errors, []);
   console.log("Website checks passed", url);
 }

@@ -440,6 +440,8 @@ h1 .dot {
 .services.running li {
   position: relative;
   height: var(--strip-height);
+  padding-inline: 8px;
+  overflow: hidden;
   background: var(--paper);
   isolation: isolate;
   transition:
@@ -463,13 +465,13 @@ h1 .dot {
 .services.running li.highlight::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
   pointer-events: none;
   background-size: 260% 100%;
   background-repeat: no-repeat;
   animation: service-buffer 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 .services.running li.highlight::before {
+  inset-inline: 8px;
   top: calc(50% + 24px);
   height: 2px;
   border-radius: 99px;
@@ -484,6 +486,7 @@ h1 .dot {
   );
 }
 .services.running li.highlight::after {
+  inset-inline: 2px;
   inset-block: calc(50% - 21px);
   background-image: linear-gradient(106deg, transparent 34%, var(--orange) 49%, transparent 63%);
   mix-blend-mode: screen;
