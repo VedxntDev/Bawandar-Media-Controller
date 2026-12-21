@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OmniMedia Controller</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main id="app" class="app">
+    <section id="cards" class="cards" aria-label="Active media tabs"></section>
+
+    <div id="empty" class="empty hidden">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M10 8.2L16.2 12L10 15.8V8.2Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="empty-title">No media playing</div>
+      <div class="empty-sub">Open Spotify, YouTube, or any audio tab</div>
+    </div>
+
+    <footer id="footer" class="footer hidden">
+      <span id="status-text" class="status-text"></span>
+      <button id="batch-btn" class="batch-btn" type="button">Pause All</button>
+    </footer>
+  </main>
+
+  <script src="adapters.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
