@@ -25,4 +25,4 @@ Artwork and favicons may load from external hosts. Bawandar sends no playback hi
 
 ## 5. Contact
 For questions or issues, open an issue in the repository:  
-https://github.com/VedxntDev/Media-Controller/issues
+https://github.com/VedxntDev/Bawandar-Media-Controller/issues

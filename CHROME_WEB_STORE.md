@@ -16,8 +16,9 @@ Everything below is formatted to copy-paste directly into the [Chrome Web Store 
 - **Summary:** `Tame the audio storm. Instant, minimal control for Spotify, YouTube, Shorts & HTML5 tabs with smooth auto-ducking.` *(114/132 chars)*
 - **Category:** `Productivity` (or `Tools`)
 - **Language:** `English`
-- **Homepage / Support URL:** `https://github.com/VedxntDev/Media-Controller`
-- **Privacy Policy URL:** `https://github.com/VedxntDev/Media-Controller/blob/main/PRIVACY.md`
+- **Homepage:** `https://vedxntdev.github.io/Bawandar-Media-Controller/`
+- **Support:** `https://github.com/VedxntDev/Bawandar-Media-Controller/issues`
+- **Privacy Policy URL:** `https://github.com/VedxntDev/Bawandar-Media-Controller/blob/main/PRIVACY.md`
 
 ### Detailed Description
 ```text

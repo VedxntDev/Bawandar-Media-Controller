@@ -1,5 +1,7 @@
 # Bawandar
 
+[Visit the website](https://vedxntdev.github.io/Bawandar-Media-Controller/)
+
 Tame the audio storm. Instant, ultra-minimal Chromium extension (Manifest V3) for managing simultaneous **Spotify Web Player**, **YouTube**, **YouTube Music**, and **HTML5** media tabs in **Dia / Chrome / Arc / Brave**.
 
 ## New in 1.2
@@ -60,4 +62,8 @@ Run from the repository root with Node.js and Playwright installed. Use `npm ins
 
 ## Landing page
 
-The static site is in `docs/`. For GitHub Pages, use the `main` branch and `/docs` folder.
+GitHub Pages serves `docs/` from `main` with no build step. Open `docs/index.html` to preview locally. The [artwork notes](WEBSITE_ART.md) cover the illustrations, fonts and service marks.
+
+- Until the store listing is published, the install buttons open manual setup instructions and offer the verified v1.2.0 ZIP.
+- At launch, set `STORE_URL` at the top of [docs/site.js](docs/site.js) to the Chrome Web Store listing URL. All three install buttons will link directly to the listing.
+- Run `node tests/website.cjs` after installing Playwright as above. Pass a URL as the first argument to check the deployed site instead.
