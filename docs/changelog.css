@@ -334,3 +334,24 @@ footer {
     padding-left: 2px;
   }
 }
+.preview-download {
+  margin-top: 1.4em;
+  font-size: 1rem;
+}
+.entries code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .release-index strong {
+    display: none;
+  }
+  .release-index {
+    justify-content: space-between;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .byline {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}

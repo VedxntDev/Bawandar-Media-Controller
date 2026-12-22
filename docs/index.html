@@ -6,7 +6,7 @@
     <title>Bawandar — One remote for every browser tab</title>
     <meta
       name="description"
-      content="Control music and videos across tabs from one browser extension. Bawandar lowers music for clips, pauses it for calls and brings it back when you're done."
+      content="Control music and videos across tabs. Try the new dashboard preview with up to 600% tab volume, Bass Boost and Voice Clarity."
     />
     <meta name="theme-color" content="#05070b" />
     <script>
@@ -49,10 +49,10 @@
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist-pixel-square.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=11" />
-    <link rel="stylesheet" href="studio.css?v=6" />
-    <script src="site.js?v=7" defer></script>
-    <script src="sessions.js?v=3" defer></script>
+    <link rel="stylesheet" href="style.css?v=12" />
+    <link rel="stylesheet" href="studio.css?v=7" />
+    <script src="site.js?v=8" defer></script>
+    <script src="sessions.js?v=4" defer></script>
     <script src="home.js?v=5" defer></script>
     <script src="wind.js?v=6" defer></script>
     <script src="motion.js?v=2" defer></script>
@@ -214,10 +214,10 @@
         <div class="intro">
           <div>
             <h2>Try it <span class="muted">in your browser.</span></h2>
-            <p>Play a clip, start a call or switch tracks. The demo uses sample tabs.</p>
+            <p>Enable sound to try the audio controls on a sample track. Your tabs stay private.</p>
           </div>
           <audio id="sample" loop preload="none"></audio>
-          <div class="demo-actions">
+          <div class="demo-actions" id="audio-preview">
             <a class="watch" aria-haspopup="dialog" href="demo.mp4"
               ><svg aria-hidden="true"><use href="#play" /></svg>Watch demo</a
             >
@@ -226,6 +226,47 @@
             </button>
           </div>
         </div>
+        <article class="panel sound-lab" aria-labelledby="sound-title">
+          <div>
+            <span class="preview-label">Dashboard Preview 3</span>
+            <h3 id="sound-title">When 100% is too quiet</h3>
+            <p>
+              Turn up a quiet lecture without changing your system volume. Try Voice Clarity for speech or
+              Bass Boost for music.
+            </p>
+            <a class="preview-link" href="changelog.html#dashboard-preview-3"
+              >What’s new &amp; how to install <svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </div>
+          <div class="sound-board" role="group" aria-label="Sample audio controls">
+            <div class="gain-head">
+              <label for="demo-gain">Tab volume</label>
+              <output for="demo-gain">100%</output>
+              <button id="gain-reset">Reset to 100%</button>
+            </div>
+            <input
+              id="demo-gain"
+              type="range"
+              min="0"
+              max="600"
+              value="100"
+              step="1"
+              aria-describedby="gain-note"
+            />
+            <div class="gain-scale" aria-hidden="true"><span>0%</span><span>300%</span><span>600%</span></div>
+            <div class="tones" role="group" aria-label="Sound preset">
+              <button aria-pressed="true" data-tone="default">Default</button>
+              <button aria-pressed="false" data-tone="voice">Voice Clarity</button>
+              <button aria-pressed="false" data-tone="bass">Bass Boost</button>
+            </div>
+            <div class="sample-meter">
+              <span>Output</span>
+              <div aria-hidden="true"></div>
+              <span id="sample-db">— dB</span>
+            </div>
+            <small id="gain-note">Start low. The demo uses a quieter sample to leave room for boost.</small>
+          </div>
+        </article>
         <div class="bento">
           <article class="panel remote">
             <h3>All your players in one place</h3>
@@ -412,6 +453,28 @@
             </p>
           </details>
           <details>
+            <summary>How do I get Bass Boost and 600% volume?</summary>
+            <p>
+              Install <a href="changelog.html#dashboard-preview-3">Dashboard Preview 3</a> on desktop Chrome
+              116 or newer. Open Bawandar on the playing tab, click the sliders icon and enable Tab Volume and
+              Bass Boost. These tools aren’t in the stable v1.2.1 ZIP.
+            </p>
+            <p>
+              Audio Mixer adjusts each supported player from 0 to 100%. Tab Volume applies gain to one
+              selected tab, up to 600%. High gain can distort sound. Start low and use Stop to clear all
+              processing.
+            </p>
+          </details>
+          <details>
+            <summary>Can I customize the popup?</summary>
+            <p>
+              In the dashboard preview, choose which audio tools appear, hide the seek bar or skip buttons,
+              and restore the default layout anytime. Your choices stay in this browser. The Volume Analyzer
+              stops when the popup closes. Volume and sound presets keep working until you stop them or reload
+              or close the tab.
+            </p>
+          </details>
+          <details>
             <summary>Can I change how much the music fades?</summary>
             <p>
               Yes. Right-click the Bawandar icon and choose Duck level. Adaptive caps music at 18% for short
@@ -499,7 +562,10 @@
           extracted folder.
         </li>
       </ol>
-      <a class="btn" href="bawandar-1.2.1.zip" download>Download ZIP <span>v1.2.1</span></a>
+      <a class="btn" href="bawandar-1.2.1.zip" download>Download stable ZIP <span>v1.2.1</span></a>
+      <a class="setup-preview" href="changelog.html#dashboard-preview-3"
+        >Looking for Bass Boost? Get Preview 3 ↗</a
+      >
     </dialog>
   </body>
 </html>

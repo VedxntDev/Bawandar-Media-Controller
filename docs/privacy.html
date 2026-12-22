@@ -48,9 +48,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=11" />
+    <link rel="stylesheet" href="style.css?v=12" />
     <link rel="stylesheet" href="privacy.css?v=6" />
-    <script src="site.js?v=7" defer></script>
+    <script src="site.js?v=8" defer></script>
     <script src="privacy.js?v=2" defer></script>
   </head>
   <body id="top">
@@ -136,7 +136,7 @@
             <h1>Privacy Policy<span class="dot" aria-hidden="true">.</span></h1>
             <p>Everything stays strictly inside your browser.</p>
             <div class="policy-meta">
-              <span>REV <b><time datetime="2026-12-22">2026.12.22</time></b></span>
+              <span>REV <b><time datetime="2026-12-23">2026.12.23</time></b></span>
               <span>SCOPE <b>LOCAL ONLY</b></span>
               <span>TELEMETRY <b>NONE</b></span>
             </div>
@@ -204,8 +204,9 @@
 <p>All processing happens strictly inside your browser:</p>
 <ul>
 <li><strong><code>tabs</code></strong>: Detects currently audible or active media tabs across windows, toggles tab-level mute, focuses a tab when you click its card, and reads basic playback tab state (<code>title</code>, <code>url</code>, <code>audible</code>, <code>mutedInfo</code>, <code>favIconUrl</code>).</li>
-<li><strong><code>scripting</code> and site access</strong>: Built-in access covers Spotify Web Player, YouTube, SoundCloud, Apple Music, Instagram, X/Twitter, Netflix and Prime Video. Other HTTP(S) sites require a per-site grant when you use playback controls. An isolated observer watches YouTube player classes for ad transitions. Bawandar injects lightweight, on-demand scripts into active media tabs (such as Spotify Web Player, YouTube, YouTube Shorts, YouTube Music, and HTML5 audio/video pages) only to read playback metadata (<code>navigator.mediaSession</code> title/artist/artwork/duration) and perform user-requested or automatic media actions (play/pause, skip, seek, and smooth volume ducking/restore).</li>
-<li><strong><code>storage</code></strong>:<ul><li><code>chrome.storage.session</code>: Temporarily caches active media tab states, timestamps for smart cleanup, and ducked/paused tab IDs in memory during the current browser session. Automatically cleared when the browser closes.</li><li><code>chrome.storage.local</code>: Saves your optional automation preferences (Smooth Volume Ducking and its target level, Call Auto-Pause, YouTube Ad Guard, Background Autoplay Shield).</li></ul></li>
+<li><strong><code>scripting</code> and site access</strong>: Built-in access covers Spotify Web Player, YouTube, SoundCloud, Apple Music, Instagram, X/Twitter, Netflix and Prime Video. Other HTTP(S) sites require a per-site grant when you use playback controls. An isolated observer watches YouTube player classes for ad transitions. Bawandar injects lightweight, on-demand scripts into active media tabs (such as Spotify Web Player, YouTube, YouTube Shorts, YouTube Music, and HTML5 audio/video pages) only to read playback metadata (<code>navigator.mediaSession</code> title/artist/artwork/duration) and perform user-requested or automatic media actions (play/pause, skip, seek, manual volume, and smooth volume ducking/restore).</li>
+<li><strong><code>storage</code></strong>:<ul><li><code>chrome.storage.session</code>: Temporarily caches active media tab states, timestamps for smart cleanup, and ducked/paused tab IDs in memory during the current browser session. Automatically cleared when the browser closes.</li><li><code>chrome.storage.local</code>: Saves your dashboard layout and optional automation preferences (Smooth Volume Ducking and its target level, Call Auto-Pause, YouTube Ad Guard, Background Autoplay Shield).</li></ul></li>
+<li><strong>Dashboard preview — <code>activeTab</code>, <code>tabCapture</code> and <code>offscreen</code></strong>. The preview declares these permissions at installation. When you adjust Tab Volume or start Volume Analyzer, Bass Boost or Voice Clarity, Bawandar processes the selected tab’s audio in a local browser document. It does not access your microphone, record, store or upload audio. The popup receives the source hostname, control state and a level reading. The meter stops when you close the popup. Gain and equalization continue until you stop them, disable them, reload or close the source tab.</li>
 <li><strong><code>contextMenus</code></strong>: Adds quick right-click toggles to the extension's toolbar icon.</li>
 </ul></section>
 <section id="services">
@@ -252,7 +253,8 @@
           extracted folder.
         </li>
       </ol>
-      <a class="btn" href="bawandar-1.2.1.zip" download>Download ZIP <span>v1.2.1</span></a>
+      <a class="btn" href="bawandar-1.2.1.zip" download>Download stable ZIP <span>v1.2.1</span></a>
+      <a class="setup-preview" href="changelog.html#dashboard-preview-3">Looking for Bass Boost? Get Preview 3 ↗</a>
     </dialog>
   </body>
 </html>

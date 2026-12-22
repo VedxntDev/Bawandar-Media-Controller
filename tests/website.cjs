@@ -17,7 +17,11 @@ async function checkChangelog(page, home) {
   await q("#theme").click();
   await page.evaluate(() => document.fonts.ready);
   const releases = await q(".entries article").evaluateAll((nodes) => nodes.map((node) => node.id));
-  assert.equal(releases[0], "v" + require("../manifest.json").version);
+  assert.equal(releases[0], "dashboard-preview-3");
+  assert.equal(releases[1], "v" + require("../manifest.json").version);
+  const [preview] = await Promise.all([page.waitForEvent("download"), q(".preview-download").click()]);
+  assert.equal(preview.suggestedFilename(), "bawandar-dashboard-preview-3.zip");
+  assert.equal(await preview.failure(), null);
   assert.deepEqual(releases.slice(-3), ["v1.2.1", "v1.2.0", "v1.1.0"]);
   assert.deepEqual(
     await q(".release-index a").evaluateAll((nodes) => nodes.map((node) => node.hash.slice(1))),
@@ -64,8 +68,8 @@ async function checkChangelog(page, home) {
   await page.waitForFunction(
     () => document.querySelector(".release-index [aria-current]")?.hash === "#v1.2.0",
   );
-  await q('.release-index a[href="#v1.2.1"]').click();
-  await page.waitForURL(blog + "#v1.2.1");
+  await q('.release-index a[href="#dashboard-preview-3"]').click();
+  await page.waitForURL(blog + "#dashboard-preview-3");
   assert(
     await q("article h2")
       .first()
@@ -115,8 +119,18 @@ async function checkSessions(page) {
   await page.waitForFunction(() => document.querySelector("#level").textContent === "74%");
   assert(await paused());
   assert.equal(await q("#sample").getAttribute("src"), null);
+  await q("#demo-gain").fill("300");
+  assert.equal(await q(".gain-head output").textContent(), "300%");
+  await q('[data-tone="bass"]').click();
+  await q("#gain-reset").click();
+  assert.equal(await q("#demo-gain").inputValue(), "100");
+  assert.equal(await q('[data-tone="bass"]').getAttribute("aria-pressed"), "true");
+  assert(await paused());
+  await q('[data-tone="default"]').click();
   await q("#audition").click();
   await isPlaying();
+  if (page.url().startsWith("https:"))
+    await page.waitForFunction(() => document.querySelector("#sample-db").textContent !== "— dB");
   await q("#clip").click();
   assert.equal(await q("#level").textContent(), "18%");
   // Let the simulated clip end naturally.
@@ -263,7 +277,11 @@ async function verify(browser) {
   await page.reload();
   await page.setViewportSize({ width: 390, height: 844 });
   await q("#menu-toggle").click();
-  assert(await q("#menu a").first().evaluate((link) => link === document.activeElement));
+  assert(
+    await q("#menu a")
+      .first()
+      .evaluate((link) => link === document.activeElement),
+  );
   await page.keyboard.press("Escape");
   assert.equal(await q("#menu-toggle").getAttribute("aria-expanded"), "false");
   assert(await q("#menu-toggle").evaluate((button) => button === document.activeElement));

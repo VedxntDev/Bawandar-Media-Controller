@@ -2081,3 +2081,13 @@ details[open] p {
     border-radius: 12px;
   }
 }
+.setup-preview {
+  display: block;
+  width: fit-content;
+  margin: 16px auto 0;
+  color: var(--accent);
+  font-size: var(--small);
+}
+.setup-preview:hover {
+  text-decoration: underline;
+}

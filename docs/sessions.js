@@ -7,6 +7,60 @@ function createSessions(music, render, renderTime, inCall) {
   let enabled = false;
   let level = 0.74;
   let graph, gain, analyser, levels;
+  const slider = select("#demo-gain");
+  const presets = all("[data-tone]");
+  const note = select("#gain-note");
+  const meter = select(".sample-meter div");
+  const readout = select("#sample-db");
+  const webAudio = window.AudioContext && location.protocol !== "file:";
+  let bass, presence, trim, meterTimer;
+  let tone = "default";
+  function adjustSample() {
+    const percent = slider.valueAsNumber;
+    select(".gain-head output").value = percent + "%";
+    slider.setAttribute("aria-valuetext", percent + "%");
+    for (const preset of presets) preset.setAttribute("aria-pressed", String(preset.dataset.tone === tone));
+    if (!webAudio) {
+      note.textContent = "Visual preview only. Open the live site in Chrome to hear these controls.";
+      return;
+    }
+    note.textContent =
+      percent > 200
+        ? "High gain. Lower your device volume before listening."
+        : "Start low. The demo uses a quieter sample to leave room for boost.";
+    if (!graph) return;
+    const now = graph.currentTime;
+    const speech = tone === "voice";
+    bass.gain.setTargetAtTime(speech ? -6 : tone === "bass" ? 8 : 0, now, 0.025);
+    presence.gain.setTargetAtTime(speech ? 4 : 0, now, 0.025);
+    // Reserve headroom for the full 6x gain and the bass shelf.
+    trim.gain.setTargetAtTime(((speech ? 0.7 : 1) * percent) / 1600, now, 0.025);
+  }
+  slider.oninput = adjustSample;
+  select("#gain-reset").onclick = () => {
+    slider.value = 100;
+    adjustSample();
+  };
+  for (const preset of presets)
+    preset.onclick = () => {
+      tone = preset.dataset.tone;
+      adjustSample();
+    };
+  adjustSample();
+  function readMeter() {
+    const db = Math.max(-60, Math.round(20 * Math.log10(rms())));
+    meter.style.setProperty("--db", ((db + 60) / 60) * 100 + "%");
+    readout.textContent = db <= -60 ? "≤−60 dB" : db + " dB";
+  }
+  audio.addEventListener("playing", () => {
+    clearInterval(meterTimer);
+    if (analyser) meterTimer = setInterval(readMeter, 125);
+  });
+  audio.addEventListener("pause", () => {
+    clearInterval(meterTimer);
+    meter.style.removeProperty("--db");
+    readout.textContent = "— dB";
+  });
   let pending = 0;
   let timeout;
   function volume(percent) {
@@ -19,7 +73,7 @@ function createSessions(music, render, renderTime, inCall) {
   }
   function connect() {
     // file: pages may not feed local media into a Web Audio graph. Keep native playback there.
-    if (!window.AudioContext || location.protocol === "file:") return;
+    if (!webAudio) return;
     if (!graph) {
       graph = new AudioContext();
       analyser = graph.createAnalyser();
@@ -28,7 +82,24 @@ function createSessions(music, render, renderTime, inCall) {
       gain = graph.createGain();
       gain.gain.value = level;
       audio.volume = 1;
-      graph.createMediaElementSource(audio).connect(gain).connect(analyser).connect(graph.destination);
+      bass = graph.createBiquadFilter();
+      bass.type = "lowshelf";
+      bass.frequency.value = 240;
+      presence = graph.createBiquadFilter();
+      presence.type = "peaking";
+      presence.frequency.value = 2600;
+      presence.Q.value = 0.85;
+      trim = graph.createGain();
+      trim.gain.value = 0;
+      adjustSample();
+      graph
+        .createMediaElementSource(audio)
+        .connect(gain)
+        .connect(bass)
+        .connect(presence)
+        .connect(trim)
+        .connect(analyser)
+        .connect(graph.destination);
     }
     if (graph.state !== "running") graph.resume().catch(() => {});
   }
@@ -39,11 +110,13 @@ function createSessions(music, render, renderTime, inCall) {
       return (
         level * (0.65 + 0.35 * Math.cos((2 * Math.PI * audio.currentTime * 32) / music.tracks[current][2]))
       );
-    // Use post-fade RMS so softer passages and the volume presets affect the glow.
+    return Math.min(1, rms() * 96);
+  }
+  function rms() {
     analyser.getFloatTimeDomainData(levels);
     let power = 0;
     for (let i = 0; i < levels.length; i++) power += levels[i] * levels[i];
-    return Math.min(1, Math.sqrt(power / levels.length) * 6);
+    return Math.sqrt(power / levels.length);
   }
   function sync() {
     if (current !== music.index) {

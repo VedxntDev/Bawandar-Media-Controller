@@ -87,6 +87,7 @@ for (const link of all("[data-install]")) {
 // Let visitors on a phone take the install page to a desktop browser.
 if (!STORE_URL) {
   const setup = select("#setup");
+  select(".setup-preview", setup).onclick = () => setup.close();
   const handoff = document.createElement("button");
   handoff.className = "desktop-link";
   handoff.type = "button";

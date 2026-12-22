@@ -6,7 +6,7 @@
     <title>Changelog — Bawandar</title>
     <meta
       name="description"
-      content="Explore Bawandar’s release history, from our first media controls to keeping Spotify in reach for three hours."
+      content="Explore Bawandar’s new dashboard preview, tab volume up to 600%, Bass Boost, Voice Clarity and earlier releases."
     />
     <meta name="theme-color" content="#05070b" />
     <script>
@@ -48,9 +48,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=11" />
-    <link rel="stylesheet" href="changelog.css?v=3" />
-    <script src="site.js?v=7" defer></script>
+    <link rel="stylesheet" href="style.css?v=12" />
+    <link rel="stylesheet" href="changelog.css?v=4" />
+    <script src="site.js?v=8" defer></script>
     <script src="changelog.js" defer></script>
   </head>
   <body id="top">
@@ -168,11 +168,35 @@
       <div class="journal archive">
         <nav class="release-index" aria-label="Releases">
           <strong>Releases</strong>
-          <a href="#v1.2.1">v1.2.1 <span>Latest</span></a>
+          <a href="#dashboard-preview-3">Preview 3</a>
+          <a href="#v1.2.1">v1.2.1 <span>Stable</span></a>
           <a href="#v1.2.0">v1.2.0</a>
           <a href="#v1.1.0">v1.1.0</a>
         </nav>
         <div class="entries">
+          <article id="dashboard-preview-3" aria-labelledby="dashboard-title">
+            <div class="byline">
+              <span>Preview 3</span>
+              <time datetime="2026-12-23">December 23, 2026</time>
+              <a class="permalink" href="#dashboard-preview-3" aria-label="Link to Dashboard Preview 3">
+                <svg aria-hidden="true"><use href="#link" /></svg><span>Link</span>
+              </a>
+            </div>
+            <h2 id="dashboard-title">Turn up the lecture. Leave the playlist alone.</h2>
+            <p>You turn a lecture up to 100% and still have to lean in. Raising your laptop volume works until the next notification comes through. In <strong>Dashboard Preview 3</strong>, you can turn up just the tab you’re listening to.</p>
+            <h3>Two controls for two different jobs</h3>
+            <p>Use <strong>Audio Mixer</strong> to balance supported players from 0 to 100%. If a recording is still too quiet, open Bawandar on that tab. Drag <strong>Tab Volume</strong> up to 600%, or type a value like 150 and press Enter.</p>
+            <p>Start low. At 300%, the signal gets three times the gain before we soften loud peaks. High settings can still distort sound. <strong>Reset to 100%</strong> keeps your chosen preset.</p>
+            <h3>Pick the sound and the controls</h3>
+            <p><strong>Voice Clarity</strong> cuts low rumble and brings speech forward. <strong>Bass Boost</strong> lifts the low end. Choose <strong>Default</strong> to remove the preset without changing volume.</p>
+            <p>Click the sliders icon to show just the tools you want. You can hide the seek bar and skip buttons, too. Your layout stays in this browser, and <strong>Restore defaults</strong> brings the original controls back.</p>
+            <h3>What happens when you close the popup?</h3>
+            <p>The live <strong>Volume Analyzer</strong> stops. Gain and presets keep working on one tab until you turn them off, reload or close that tab. Choose <strong>Stop</strong> before switching sources. Audio stays on your device. Bawandar never records it or uses your microphone.</p>
+            <h3>Try the preview</h3>
+            <p>This is a test build, separate from stable v1.2.1. On desktop Chrome 116 or newer, disable the older copy, unzip the preview and open <code>chrome://extensions</code>. Enable Developer mode, choose <strong>Load unpacked</strong> and select the extracted folder. Review the tab audio permissions, then open Bawandar on the playing tab and enable your tools in settings.</p>
+            <a class="btn preview-download" href="bawandar-dashboard-preview-3.zip" download>Download Preview 3 ZIP</a>
+            <a class="story-link" href="index.html#audio-preview">Try the sample without installing <svg aria-hidden="true"><use href="#arrow" /></svg></a>
+          </article>
           <article id="v1.2.1" aria-labelledby="spotify">
             <div class="byline">
               <span>v1.2.1</span>
@@ -295,7 +319,8 @@
           extracted folder.
         </li>
       </ol>
-      <a class="btn" href="bawandar-1.2.1.zip" download>Download ZIP <span>v1.2.1</span></a>
+      <a class="btn" href="bawandar-1.2.1.zip" download>Download stable ZIP <span>v1.2.1</span></a>
+      <a class="setup-preview" href="changelog.html#dashboard-preview-3">Looking for Bass Boost? Get Preview 3 ↗</a>
     </dialog>
   </body>
 </html>
