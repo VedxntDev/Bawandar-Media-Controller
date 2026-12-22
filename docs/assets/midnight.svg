@@ -1,11 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90">
-  <defs>
-    <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#ffe8b2"/><stop offset="1" stop-color="#e48834"/></linearGradient>
-    <pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0h5" stroke="#151417" stroke-width="2"/></pattern>
-  </defs>
-  <rect width="90" height="90" fill="#151417"/>
-  <circle cx="45" cy="45" r="35" fill="url(#dawn)"/>
-  <path d="M0 54 25 37 40 51 70 31 90 48V90H0Z" fill="url(#lines)"/>
-  <path d="M0 64 29 54 65 69 90 51V90H0Z" fill="#151417"/>
-  <path d="M0 74 30 64 50 72 90 54M0 77 30 67 50 75 90 57M0 80 30 70 50 78 90 60" fill="none" stroke="#efb25b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+ <defs>
+   <radialGradient id="sky" cx=".68" cy=".68" r=".83"><stop stop-color="#e0f5ff"/><stop offset=".45" stop-color="#72a9f6"/><stop offset=".78" stop-color="#305590"/><stop offset="1" stop-color="#1c2f58"/></radialGradient>
+   <linearGradient id="haze" x2="0" y2="1"><stop stop-color="#375f9e"/><stop offset="1" stop-color="#9dc9fc"/></linearGradient>
+ </defs>
+ <rect width="96" height="96" fill="url(#sky)"/>
+ <circle cx="59" cy="42" r="16" fill="#ecf7ff"/>
+ <path d="m0 20 6-5 5 6 4-1 8 13 5-2 14 17 4-3 7 6 4-1 6 6 16-14 7 3 10-15v66H0" fill="url(#haze)"/>
+ <path d="m0 35 12 7 5 7 7-1 5 5 5 1 11 15 18-9 6-6 5 1 3-4 19-9v54H0" fill="#274575"/>
+ <path d="m0 46 6 6 15 7 3 5 7 3 9 11 18-6 9-7 8-1 13-11 8-2v45H0" fill="#122744"/>
+ <path d="m0 62 8 3 8 9 30 14 13-6 7-1 14-8 4-6 12-3v32H0" fill="#080f23"/>
 </svg>

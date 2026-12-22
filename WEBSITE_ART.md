@@ -2,7 +2,9 @@
 
 ## Live ASCII artwork
 
-[wind.js](docs/wind.js) builds the tornado and the closing wave from a seeded particle field. The renderer projects the wind onto a grid and maps local brightness to ASCII characters. Volume from the sample player changes speed and light intensity. Reduced motion and the pause button leave the drawing visible. The [share card](docs/assets/share-wind.png) is a 1200 × 630 still of this canvas and the opening type.
+[wind.js](docs/wind.js) builds the tornado and the closing wave from a seeded particle field. The renderer projects the wind onto a grid and maps local brightness to ASCII characters. Volume from the sample player changes speed and light intensity. Reduced motion and the pause button leave the drawing visible. The [share card](docs/assets/share-horizon.png) is a 1200 × 630 still of this canvas and the opening type.
+
+The [night](docs/assets/dusk.webp) and [day](docs/assets/dawn.webp) backgrounds use procedurally generated mountain ridges, mist and grain. The browser draws the moving characters separately.
 
 The demo covers are small vector drawings for [Midnight Signal](docs/assets/midnight.svg), [Side A](docs/assets/side-a.svg), [Quiet Weather](docs/assets/weather.svg) and [the video](docs/assets/city.svg).
 
@@ -34,7 +36,7 @@ Make a NIGHT EDITION of image 1, the peaceful headphones at sunset landscape. Im
 
 ## Type and service marks
 
-The site uses [Geist](https://github.com/vercel/geist-font) under the [SIL Open Font License](docs/assets/Geist-LICENSE.txt). The platform marks come from [Simple Icons](https://simpleicons.org/) and [Gil Bárbara’s logos collection](https://github.com/gilbarbara/logos). These marks belong to their respective owners and identify compatible services.
+Headings use [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) under the [SIL Open Font License](docs/assets/Familjen-OFL.txt). The interface uses [Geist](https://github.com/vercel/geist-font) under the [SIL Open Font License](docs/assets/Geist-LICENSE.txt). The platform marks come from [Simple Icons](https://simpleicons.org/) and [Gil Bárbara’s logos collection](https://github.com/gilbarbara/logos). These marks belong to their respective owners and identify compatible services.
 
 ## Bawandar Sessions
 
@@ -51,6 +53,6 @@ Make a DAYLIGHT edition of this exact panoramic engraving. Same composition, fra
 
 ### Typography and sound
 
-The italic headings use [Instrument Serif](https://github.com/Instrument/instrument-serif) under the [SIL Open Font License](docs/assets/Instrument-OFL.txt).
+Earlier italic headings used [Instrument Serif](https://github.com/Instrument/instrument-serif) under the [SIL Open Font License](docs/assets/Instrument-OFL.txt).
 
-[Midnight Signal](docs/assets/midnight.mp3), [Side A](docs/assets/side-a.mp3) and [Quiet Weather](docs/assets/weather.mp3) are original eight-bar instrumental loops synthesized for the demo. The waveforms are derived from their audio levels. All three tracks are hosted with the site and load only after a visitor enables sound.
+[Midnight Signal](docs/assets/midnight.mp3), [Side A](docs/assets/side-a.mp3) and [Quiet Weather](docs/assets/weather.mp3) are original eight-bar instrumental loops synthesized for the demo. All three tracks are hosted with the site and load only after a visitor enables sound.

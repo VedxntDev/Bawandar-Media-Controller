@@ -105,11 +105,21 @@ async function checkSessions(page) {
   const paused = () => q("#sample").evaluate((audio) => audio.paused);
   assert(await paused());
   assert.equal(await q("#sample").getAttribute("src"), null);
-  await q("#listen").click();
-  await isPlaying();
-  await q("#quick-clip").click();
+  // Both simulations work before someone opts into sound.
+  await q("#clip").click();
   assert.equal(await q("#level").textContent(), "18%");
-  // End the simulated clip with only the hero visible.
+  await q("#call").click();
+  assert.equal(await q("#level").textContent(), "Paused");
+  await q("#call").click();
+  await q("#clip").click();
+  await page.waitForFunction(() => document.querySelector("#level").textContent === "74%");
+  assert(await paused());
+  assert.equal(await q("#sample").getAttribute("src"), null);
+  await q("#audition").click();
+  await isPlaying();
+  await q("#clip").click();
+  assert.equal(await q("#level").textContent(), "18%");
+  // Let the simulated clip end naturally.
   await q(".player input")
     .last()
     .evaluate((input) => {
@@ -117,14 +127,14 @@ async function checkSessions(page) {
       input.dispatchEvent(new Event("input"));
     });
   await page.waitForFunction(() => document.querySelector("#level").textContent === "74%");
-  assert.equal(await q("#quick-clip span").textContent(), "Test fade");
-  await q("#quick-clip").click();
+  assert.equal(await q("#clip span").textContent(), "Play clip");
+  await q("#clip").click();
   await q("#duck-level").selectOption("8");
   assert.equal(await q("#level").textContent(), "8%");
-  await q("#quick-call").click();
+  await q("#call").click();
   assert(await paused());
   assert.equal(await q("#level").textContent(), "Paused");
-  await q("#quick-call").click();
+  await q("#call").click();
   await isPlaying();
   assert.equal(await q("#level").textContent(), "8%");
   for (const [title, src] of [
@@ -132,14 +142,13 @@ async function checkSessions(page) {
     ["Quiet Weather", "weather"],
     ["Midnight Signal", "midnight"],
   ]) {
-    await q("[data-skip='1']").click();
+    await q(".player [data-step='1']").first().click();
     await isPlaying();
-    assert.equal(await q(".sample-title strong").textContent(), title);
     assert.equal(await q("#sample").getAttribute("src"), "assets/" + src + ".mp3");
     assert.equal(await q(".player strong").first().textContent(), title);
   }
-  await q(".scrubber input").press("Home");
-  await q(".scrubber input").press("PageUp");
+  await q(".player input").first().press("Home");
+  await q(".player input").first().press("PageUp");
   await page.waitForFunction(() => document.querySelector("#sample").currentTime > 2);
   await q("[data-solo]").last().click();
   assert(await paused());
@@ -246,6 +255,9 @@ async function verify(browser) {
     }
   }
   await checkChangelog(page, url);
+  assert.equal(await q(".hero audio, .hero .watch, .hero .sampler").count(), 0);
+  assert(await q("header [data-install]").isHidden());
+  assert(await q(".hero [data-install]").isVisible());
   await checkSessions(page);
   await page.goto(url);
   await page.reload();

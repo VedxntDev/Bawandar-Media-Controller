@@ -97,32 +97,32 @@
   transform: rotate(-5.5deg) translateY(-1px) scale(0.985);
 }
 .cassette:focus-visible {
-  outline: 3px solid var(--orange);
+  outline: 3px solid var(--accent);
   outline-offset: 6px;
 }
 
 /* Light mode matte ivory-polycarbonate cassette shell */
 [data-theme="light"] .cassette {
-  --shell-top: #e8e5da;
-  --shell-bot: #cbc7ba;
-  --shell-edge: #b9b5a7;
-  --ridge: #b0ac9e;
-  --screw-bg: #a9a598;
-  --screw-line: #5c594f;
-  --win-bg: #1c1b18;
-  --win-frame: #b7b3a5;
+  --shell-top: #e3e8f2;
+  --shell-bot: #bcc8dc;
+  --shell-edge: #afbcd4;
+  --ridge: #9aa6bc;
+  --screw-bg: #a4aec1;
+  --screw-line: #515b70;
+  --win-bg: #191d26;
+  --win-frame: #b1bacc;
   box-shadow:
     inset 0 1px 0 #ffffffaa,
     inset 0 -2px 6px #00000018,
-    -12px 18px 34px #18181526,
-    0 3px 10px #18181518;
+    -12px 18px 34px #0b132126,
+    0 3px 10px #0b132118;
 }
 [data-theme="light"] .cassette:hover {
   box-shadow:
     inset 0 1px 0 #ffffffcc,
     inset 0 -2px 6px #00000018,
-    -16px 24px 40px #1818152e,
-    0 6px 14px #1818151c;
+    -16px 24px 40px #111b2b2e,
+    0 6px 14px #0b13211c;
 }
 
 /* Corner machined screws */
@@ -161,13 +161,13 @@
 .tape-label {
   position: relative;
   flex: 1;
-  background: #f2ede1;
+  background: #e7edf7;
   border-radius: 4px;
   padding: 4.5% 5.5% 3.5%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  color: #181815;
+  color: #0d1420;
   box-shadow:
     0 1px 2px #0005,
     inset 0 0 0 1px #0001;
@@ -180,7 +180,7 @@
   background: repeating-linear-gradient(
     0deg,
     transparent 0 15px,
-    #1818150b 15px 16px
+    #0b13210b 15px 16px
   );
   pointer-events: none;
 }
@@ -189,7 +189,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  border-bottom: 2px solid #181815;
+  border-bottom: 2px solid #0d1420;
   padding-bottom: 2.2%;
 }
 .tape-head strong {
@@ -202,13 +202,13 @@
   font-size: clamp(0.55rem, 0.72vw, 0.68rem);
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #575750;
+  color: #4e5c72;
 }
 .tape-stripe {
   position: relative;
   margin-top: 2.5%;
-  background: var(--orange);
-  color: #141005;
+  background: var(--accent);
+  color: #091320;
   padding: 1.5% 3%;
   border-radius: 2px;
   display: flex;
@@ -220,7 +220,7 @@
   letter-spacing: 0.07em;
 }
 [data-theme="light"] .tape-stripe {
-  color: #faf9f4;
+  color: #f4f7fb;
 }
 
 /* Recessed smoked glass tape window */
@@ -281,9 +281,9 @@
   place-items: center;
   background: repeating-radial-gradient(
     circle,
-    #251e18 0 1.4px,
-    #18130f 1.4px 2.8px,
-    #31271e 2.8px 3.6px
+    #191c25 0 1.4px,
+    #101320 1.4px 2.8px,
+    #222838 2.8px 3.6px
   );
   box-shadow: 0 0 0 1px #000a;
 }
@@ -302,7 +302,7 @@
   flex: none;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #ede8dc;
+  background: #dae8ff;
   border: 2.5px solid #16171a;
   box-shadow: inset 0 0 0 1px #0003;
   display: grid;
@@ -326,7 +326,7 @@
   position: absolute;
   width: 11%;
   height: 82%;
-  background: #ede8dc;
+  background: #dae8ff;
   border-radius: 2px;
   clip-path: polygon(0 0, 100% 0, 100% 20%, 0 20%, 0 80%, 100% 80%, 100% 100%, 0 100%);
 }
@@ -348,7 +348,7 @@
   font-size: clamp(0.46rem, 0.58vw, 0.55rem);
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: #575750;
+  color: #4e5c72;
 }
 .tape-deck-base {
   position: relative;
@@ -431,12 +431,12 @@
 .policy nav a:hover,
 .policy nav a:focus-visible {
   color: var(--ink);
-  border-left-color: color-mix(in srgb, var(--orange) 55%, var(--stroke));
+  border-left-color: color-mix(in srgb, var(--accent) 55%, var(--stroke));
 }
 .policy nav a[aria-current="location"] {
   color: var(--ink);
   font-weight: 600;
-  border-left-color: var(--orange);
+  border-left-color: var(--accent);
 }
 .policy article {
   min-width: 0;
@@ -473,12 +473,12 @@
   text-wrap: pretty;
 }
 .policy h2 span {
-  color: var(--hover, #7d5b14);
+  color: var(--hover, #255bb3);
   margin-right: 0.2em;
   font-variant-numeric: tabular-nums;
 }
 .policy li::marker {
-  color: var(--hover, #7d5b14);
+  color: var(--hover, #255bb3);
 }
 .policy strong {
   color: var(--ink);
@@ -510,11 +510,11 @@
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  text-decoration-color: var(--orange);
+  text-decoration-color: var(--accent);
   transition: color var(--ease);
 }
 .policy article a:hover {
-  color: var(--hover, #7d5b14);
+  color: var(--hover, #255bb3);
 }
 footer {
   border-top: 1px solid var(--stroke);
@@ -593,7 +593,7 @@ footer {
     font-size: 0.9rem;
   }
   .policy nav a[aria-current="location"] {
-    border-bottom-color: var(--orange);
+    border-bottom-color: var(--accent);
   }
   .policy section {
     scroll-margin-top: 64px;

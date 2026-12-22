@@ -16,7 +16,7 @@
     const { width, height } = canvas;
     if (!width || !height) return;
     ctx.clearRect(0, 0, width, height);
-    ctx.strokeStyle = root.dataset.theme === "dark" ? "#edbe6c" : "#93631e";
+    ctx.strokeStyle = root.dataset.theme === "dark" ? "#79aeff" : "#3667a9";
     ctx.lineWidth = width / 700;
     const amplitude = music.playing ? (ducking ? 0.31 : 1) : 0.08;
     const scale = Math.min(width, height);
@@ -80,7 +80,7 @@
     sync();
   }).observe(record);
   const state = new MutationObserver(sync);
-  state.observe(select(".sampler"), { attributes: true, attributeFilter: ["class"] });
+  state.observe(select("#audition"), { attributes: true, attributeFilter: ["aria-pressed"] });
   state.observe(root, { attributes: true, attributeFilter: ["data-paused", "data-theme"] });
   for (const tab of tabs) state.observe(tab.node, { attributes: true, attributeFilter: ["class"] });
   for (const dialog of all("dialog")) state.observe(dialog, { attributes: true, attributeFilter: ["open"] });

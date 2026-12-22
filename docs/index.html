@@ -8,13 +8,13 @@
       name="description"
       content="Control music and videos across tabs from one browser extension. Bawandar lowers music for clips, pauses it for calls and brings it back when you're done."
     />
-    <meta name="theme-color" content="#0b0c0d" />
+    <meta name="theme-color" content="#05070b" />
     <script>
       // Apply the saved palette before the first paint, including on slow connections.
       try {
         if (localStorage.getItem("bawandar-theme") === "light") {
           document.documentElement.dataset.theme = "light";
-          document.querySelector('meta[name="theme-color"]').content = "#faf9f4";
+          document.querySelector('meta[name="theme-color"]').content = "#f4f7fb";
         }
         if (localStorage.getItem("bawandar-motion") === "paused") {
           document.documentElement.dataset.paused = "true";
@@ -39,23 +39,22 @@
     <meta property="og:url" content="https://vedxntdev.github.io/Bawandar-Media-Controller/" />
     <meta
       property="og:image"
-      content="https://vedxntdev.github.io/Bawandar-Media-Controller/assets/share-wind.png"
+      content="https://vedxntdev.github.io/Bawandar-Media-Controller/assets/share-horizon.png"
     />
     <meta
       property="og:image:alt"
-      content="Bawandar. Every tab. One remote. A tornado made of golden ASCII characters."
+      content="Bawandar. Every tab. One remote. A silver ASCII tornado above the mountains at twilight."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=7" />
-    <link rel="preload" href="assets/instrument-italic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="studio.css?v=2" />
-    <script src="site.js?v=5" defer></script>
-    <script src="sessions.js?v=2" defer></script>
-    <script src="home.js?v=3" defer></script>
-    <script src="wind.js?v=5" defer></script>
-    <script src="motion.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=8" />
+    <link rel="stylesheet" href="studio.css?v=3" />
+    <script src="site.js?v=6" defer></script>
+    <script src="sessions.js?v=3" defer></script>
+    <script src="home.js?v=4" defer></script>
+    <script src="wind.js?v=6" defer></script>
+    <script src="motion.js?v=2" defer></script>
   </head>
   <body id="top">
     <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -113,7 +112,7 @@
     <a href="#main" class="skip-link">Skip to content</a>
     <header class="home-header">
       <div class="wrap nav-bar">
-        <a class="brand" href="#top"><img src="icon.png" width="36" height="36" alt="" />Bawandar</a>
+        <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="30" height="32" />Bawandar</a>
         <nav aria-label="Main" id="menu">
           <a href="#features">Features</a>
           <a href="#shortcuts">Shortcuts</a>
@@ -125,9 +124,13 @@
           <button type="button" class="sound-stop" hidden aria-label="Mute demo" title="Mute demo">
             <svg aria-hidden="true"><use href="#speaker" /></svg><span>Mute demo</span>
           </button>
-          <a href="https://github.com/VedxntDev/Bawandar-Media-Controller" class="github"
-            ><img src="assets/github.svg" alt="" width="19" height="19" />GitHub</a
-          >
+          <a
+            href="https://github.com/VedxntDev/Bawandar-Media-Controller"
+            class="github"
+            title="View on GitHub"
+            aria-label="View on GitHub"
+            ><img src="assets/github.svg" alt="" width="19" height="19"
+          /></a>
           <button type="button" id="theme" aria-label="Switch to light mode">
             <svg
               viewBox="0 0 24 24"
@@ -167,60 +170,21 @@
     </header>
     <main id="main">
       <section class="scene hero" aria-labelledby="hero-title">
-        <div class="illustration" aria-hidden="true">
-          <canvas id="wind"></canvas>
+        <div class="illustration">
+          <canvas id="wind" aria-hidden="true"></canvas>
+          <button type="button" id="motion" aria-label="Pause motion">
+            <svg aria-hidden="true"><use href="#pause" /></svg>
+          </button>
         </div>
         <div class="hero-content">
-          <h1 id="hero-title"><span>Every tab.</span> <span class="script">One remote.</span></h1>
-          <p>Play, pause and skip across browser tabs. Music fades for videos and pauses for calls.</p>
+          <h1 id="hero-title"><span>Every tab.</span> <span class="muted">One remote.</span></h1>
+          <p>Control playback across browser tabs. Music fades for videos and pauses for calls.</p>
           <div class="hero-actions">
             <a class="btn" href="#install" data-install>
               <img width="21" height="21" alt="" src="assets/googlechrome.svg" />Get Bawandar
             </a>
-            <a class="watch" aria-haspopup="dialog" href="demo.mp4"
-              ><svg aria-hidden="true"><use href="#play" /></svg>Watch demo</a
-            >
           </div>
         </div>
-        <div class="sampler" role="group" aria-label="Music preview">
-          <audio id="sample" loop preload="none"></audio>
-          <div class="sample-row">
-            <div class="cover" aria-hidden="true"><div></div></div>
-            <div class="sample-title">
-              <strong aria-live="polite">Midnight Signal</strong><span>Play to test fades</span>
-            </div>
-            <div class="sample-control">
-              <button type="button" aria-label="Previous sample" data-skip="-1">
-                <svg aria-hidden="true"><use href="#skip" /></svg>
-              </button>
-              <button type="button" aria-label="Play music sample" id="listen" aria-controls="scenarios">
-                <svg aria-hidden="true"><use href="#play" /></svg>
-              </button>
-              <button type="button" aria-label="Next sample" data-skip="1">
-                <svg aria-hidden="true"><use href="#skip" /></svg>
-              </button>
-            </div>
-          </div>
-          <div class="scrubber">
-            <span id="elapsed">0:00</span>
-            <label
-              ><span class="signal" aria-hidden="true"></span
-              ><input type="range" aria-label="Seek music sample" min="0" max="24" value="0" step="0.1"
-            /></label>
-            <span id="duration">0:24</span>
-          </div>
-          <div class="scenarios" id="scenarios" role="group" aria-label="Simulate a video or call" hidden>
-            <button id="quick-clip">
-              <svg aria-hidden="true"><use href="#play" /></svg><span>Test fade</span>
-            </button>
-            <button id="quick-call">
-              <svg aria-hidden="true"><use href="#phone" /></svg><span>Test call</span>
-            </button>
-          </div>
-        </div>
-        <button type="button" id="motion" aria-label="Pause motion">
-          <svg aria-hidden="true"><use href="#pause" /></svg>
-        </button>
       </section>
 
       <div class="services">
@@ -248,16 +212,22 @@
       <section class="wrap section" id="features">
         <div class="intro">
           <div>
-            <h2>Hear the <span class="script">difference.</span></h2>
-            <p>Try a clip or take a call in this demo. Your real tabs stay untouched.</p>
+            <h2>Try it <span class="muted">in your browser.</span></h2>
+            <p>Play a clip, start a call or switch tracks. The demo uses sample tabs.</p>
           </div>
-          <button id="audition" class="listen-action" aria-pressed="false">
-            <svg aria-hidden="true"><use href="#speaker" /></svg><span>Enable demo sound</span>
-          </button>
+          <audio id="sample" loop preload="none"></audio>
+          <div class="demo-actions">
+            <a class="watch" aria-haspopup="dialog" href="demo.mp4"
+              ><svg aria-hidden="true"><use href="#play" /></svg>Watch demo</a
+            >
+            <button id="audition" class="listen-action" aria-pressed="false">
+              <svg aria-hidden="true"><use href="#speaker" /></svg><span>Enable demo sound</span>
+            </button>
+          </div>
         </div>
         <div class="bento">
           <article class="panel remote">
-            <h3>One popup for every player</h3>
+            <h3>All your players in one place</h3>
             <p>Skip a song, scrub through a video or pause all your tabs at once.</p>
             <div class="console-stage">
               <canvas class="rings" aria-hidden="true"></canvas>
@@ -294,7 +264,7 @@
           </article>
 
           <article class="panel duck">
-            <h3>Set the fade</h3>
+            <h3>Choose how far music fades</h3>
             <p>Play a clip and choose how low your music goes. Stop the clip to bring it back.</p>
             <div class="volume">
               <div class="meter"><span>Music volume</span><output id="level">74%</output></div>
@@ -342,7 +312,7 @@
 
           <article class="panel playlist">
             <div class="playlist-copy">
-              <h3>Your playlist can wait.</h3>
+              <h3>Come back to Spotify.</h3>
               <p>
                 Your last paused Spotify tab keeps its spot for three hours. Leave the tab open and resume
                 when you’re ready.
@@ -351,7 +321,7 @@
                 <svg aria-hidden="true"><use href="#pause" /></svg><span>Pause Spotify</span>
               </button>
               <a class="release-note" href="changelog.html#v1.2.1"
-                >Read the story <svg aria-hidden="true"><use href="#arrow" /></svg
+                >What changed <svg aria-hidden="true"><use href="#arrow" /></svg
               ></a>
             </div>
             <div class="deck" aria-hidden="true">
@@ -380,11 +350,8 @@
       <section class="keys-section" id="shortcuts">
         <div class="wrap section">
           <div class="key-copy">
-            <h2>Stay on the <span class="script">keyboard.</span></h2>
-            <p>
-              Select a shortcut to try it on the sample players. You can change the keys in your browser
-              settings.
-            </p>
+            <h2>Stay on <span class="muted">the keyboard.</span></h2>
+            <p>Try a shortcut on the sample players. You can change the keys in your browser settings.</p>
           </div>
           <div class="platform" role="group" aria-label="Shortcut platform">
             <button aria-pressed="true" data-platform="mac">macOS</button>
@@ -410,7 +377,7 @@
 
       <section class="wrap section faq" id="faq">
         <div class="faq-title">
-          <h2>Common <span class="script">questions.</span></h2>
+          <h2>Common <span class="muted">questions.</span></h2>
           <a href="https://github.com/VedxntDev/Bawandar-Media-Controller/issues"
             >Ask on GitHub <svg aria-hidden="true"><use href="#arrow" /></svg
           ></a>
@@ -438,8 +405,8 @@
           <details>
             <summary>Can I use the demo without installing anything?</summary>
             <p>
-              Yes. Press Play at the top of the page to hear one of three original loops, then try a video or
-              call. Both are simulations. The demo runs here, without accessing your browser tabs or
+              Yes. Choose “Enable demo sound” in Features to hear one of three original loops, then try a
+              video or call. Both are simulations. The demo runs here, without accessing your browser tabs or
               microphone.
             </p>
           </details>
@@ -480,7 +447,7 @@
           <canvas id="wake"></canvas>
         </div>
         <div class="wrap">
-          <h2>Quiet the <span class="script">storm.</span></h2>
+          <h2>Every tab. <span class="muted">One remote.</span></h2>
           <p>Free for Chrome, Brave, Arc and Dia on desktop.</p>
           <a class="btn" href="bawandar-1.2.1.zip" data-install
             ><img src="assets/googlechrome.svg" alt="" width="21" height="21" />Get Bawandar</a
@@ -490,7 +457,7 @@
     </main>
     <footer>
       <div class="wrap">
-        <a class="brand" href="#top"><img width="32" height="32" src="icon.png" alt="" />Bawandar</a>
+        <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="30" height="32" />Bawandar</a>
         <nav aria-label="Footer">
           <a href="https://github.com/VedxntDev/Bawandar-Media-Controller">GitHub</a>
           <a href="privacy.html">Privacy</a>

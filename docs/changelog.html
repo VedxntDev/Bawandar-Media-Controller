@@ -8,13 +8,13 @@
       name="description"
       content="Explore Bawandar’s release history, from our first media controls to keeping Spotify in reach for three hours."
     />
-    <meta name="theme-color" content="#0b0c0d" />
+    <meta name="theme-color" content="#05070b" />
     <script>
       // Apply the saved palette before the first paint, including on slow connections.
       try {
         if (localStorage.getItem("bawandar-theme") === "light") {
           document.documentElement.dataset.theme = "light";
-          document.querySelector('meta[name="theme-color"]').content = "#faf9f4";
+          document.querySelector('meta[name="theme-color"]').content = "#f4f7fb";
         }
         if (localStorage.getItem("bawandar-motion") === "paused") {
           document.documentElement.dataset.paused = "true";
@@ -39,18 +39,18 @@
     <meta property="og:url" content="https://vedxntdev.github.io/Bawandar-Media-Controller/changelog.html" />
     <meta
       property="og:image"
-      content="https://vedxntdev.github.io/Bawandar-Media-Controller/assets/share-wind.png"
+      content="https://vedxntdev.github.io/Bawandar-Media-Controller/assets/share-horizon.png"
     />
     <meta
       property="og:image:alt"
-      content="Bawandar. Every tab. One remote. A tornado made of golden ASCII characters."
+      content="Bawandar. Every tab. One remote. A silver ASCII tornado above the mountains at twilight."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=7" />
-    <link rel="stylesheet" href="changelog.css?v=2" />
-    <script src="site.js?v=5" defer></script>
+    <link rel="stylesheet" href="style.css?v=8" />
+    <link rel="stylesheet" href="changelog.css?v=3" />
+    <script src="site.js?v=6" defer></script>
     <script src="changelog.js" defer></script>
   </head>
   <body id="top">
@@ -89,7 +89,7 @@
     <a href="#main" class="skip-link">Skip to content</a>
     <header>
       <div class="wrap nav-bar">
-        <a class="brand" href="index.html"><img src="icon.png" width="36" height="36" alt="" />Bawandar</a>
+        <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="30" height="32" />Bawandar</a>
         <nav aria-label="Main" id="menu">
           <a href="index.html#features">Features</a>
           <a href="index.html#shortcuts">Shortcuts</a>
@@ -98,8 +98,8 @@
           <a href="privacy.html">Privacy Policy</a>
         </nav>
         <div class="nav-actions">
-          <a href="https://github.com/VedxntDev/Bawandar-Media-Controller" class="github"
-            ><img src="assets/github.svg" alt="" width="19" height="19" />GitHub</a
+          <a href="https://github.com/VedxntDev/Bawandar-Media-Controller" class="github" title="View on GitHub" aria-label="View on GitHub"
+            ><img src="assets/github.svg" alt="" width="19" height="19" /></a
           >
           <button type="button" id="theme" aria-label="Switch to light mode">
             <svg
@@ -267,7 +267,7 @@
     </main>
     <footer>
       <div class="wrap">
-        <a class="brand" href="index.html"><img width="32" height="32" src="icon.png" alt="" />Bawandar</a>
+        <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="30" height="32" />Bawandar</a>
         <nav aria-label="Footer">
           <a href="https://github.com/VedxntDev/Bawandar-Media-Controller">GitHub</a>
           <a href="privacy.html">Privacy</a>

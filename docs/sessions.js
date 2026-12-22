@@ -1,17 +1,5 @@
-const envelopes = [
-  "skeffjmd6tkdeflld6ujcefmlb5uleefmle7skeefimd6tkddflld6ujddfllb5uldefmme7",
-  "snldkgpd5smicjgogcumjbkgpe6umkckgphdrmkbjgpe6smickgogbumjbjgpe6umkbjgohb",
-  "tkcdajmc6tkcdakmf8ukddaklb5tkdeakme8tlcdakmc6tlcdakmf7ulddaklb5tjddajme9",
-];
-
-// The three bar envelopes describe the RMS levels of the original loops.
-// Rendering them locally leaves the audio files unloaded until a listener opts in.
-function createSessions(music, selectTrack, render, renderTime, inCall) {
+function createSessions(music, render, renderTime, inCall) {
   const audio = select("#sample");
-  const panel = select(".sampler");
-  const progress = select(".scrubber input");
-  const waveform = select(".signal");
-  const listen = select("#listen");
   const audition = select("#audition");
   const stop = select(".sound-stop");
   const status = select("#sound-status");
@@ -21,40 +9,6 @@ function createSessions(music, selectTrack, render, renderTime, inCall) {
   let graph, gain, analyser, levels;
   let pending = 0;
   let timeout;
-  function drawSignal() {
-    const bars = Array.from(envelopes[current], (n, i) => {
-      const h = parseInt(n, 32);
-      return '<rect x="' + 4 * i + '" y="' + (16 - h / 2) + '" width="2.2" rx="1" height="' + h + '"/>';
-    }).join("");
-    const mask =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 32" preserveAspectRatio="none">' +
-      bars +
-      "</svg>";
-    waveform.style.setProperty("--waveform", 'url("data:image/svg+xml,' + encodeURIComponent(mask) + '")');
-  }
-  function showProgress() {
-    const duration = music.tracks[current][2];
-    progress.value = music.elapsed;
-    progress.setAttribute("aria-valuetext", time(music.elapsed) + " of " + time(duration));
-    select("#elapsed").textContent = time(music.elapsed);
-    waveform.style.setProperty("--position", (music.elapsed / duration) * 100 + "%");
-  }
-  function cue() {
-    if (current === music.index) return;
-    current = music.index;
-    const [title, , duration] = music.tracks[current];
-    select(".sample-title strong").textContent = title;
-    root.style.setProperty("--cover", "url(assets/" + music.tracks[current][3] + ".svg)");
-    progress.max = duration;
-    select("#duration").textContent = time(duration);
-    drawSignal();
-    if (canAnimate())
-      select(".cover div").animate([{ transform: "rotateY(78deg)" }, { transform: "rotateY(0deg)" }], {
-        duration: 380,
-        easing: "ease-out",
-        id: "entrance",
-      });
-  }
   function volume(percent) {
     level = percent / 100;
     if (!gain) {
@@ -92,14 +46,11 @@ function createSessions(music, selectTrack, render, renderTime, inCall) {
     return Math.min(1, Math.sqrt(power / levels.length) * 6);
   }
   function sync() {
-    cue();
-    showProgress();
+    if (current !== music.index) {
+      current = music.index;
+      root.style.setProperty("--cover", "url(assets/" + music.tracks[current][3] + ".svg)");
+    }
     const audible = enabled && music.playing;
-    describe(listen, audible ? "Pause music sample" : "Play music sample");
-    setIcon(listen, audible);
-    panel.classList.toggle("sounding", audible);
-    select(".scenarios").hidden = !enabled;
-    listen.setAttribute("aria-expanded", String(enabled));
     audition.setAttribute("aria-pressed", String(enabled));
     select("span", audition).textContent = enabled ? "Mute demo" : "Enable demo sound";
     stop.hidden = !enabled;
@@ -116,7 +67,7 @@ function createSessions(music, selectTrack, render, renderTime, inCall) {
       if (pending !== request) return;
       enabled = false;
       render();
-      status.textContent = "Couldn’t play the sample. Press Play to retry.";
+      status.textContent = "Couldn’t play the sample. Enable demo sound to retry.";
       clearTimeout(timeout);
       timeout = setTimeout(() => (status.textContent = ""), 4200);
     });
@@ -139,28 +90,13 @@ function createSessions(music, selectTrack, render, renderTime, inCall) {
   }
   audition.onclick = () => (enabled ? mute() : enable(!inCall()));
   stop.onclick = mute;
-  listen.onclick = () => {
-    if (enabled && music.playing) {
-      music.playing = false;
-      enabled = false;
-      render();
-    } else enable();
-  };
-  for (const button of all("[data-skip]"))
-    button.onclick = () => selectTrack(music, Number(button.dataset.skip));
   function seek(position) {
     music.elapsed = position;
     if (enabled) audio.currentTime = position;
-    showProgress();
   }
-  progress.oninput = () => {
-    seek(Number(progress.value));
-    renderTime(music);
-  };
   audio.ontimeupdate = () => {
     if (!enabled || audio.paused || !music.playing) return;
     music.elapsed = audio.currentTime;
-    showProgress();
     renderTime(music);
   };
   window.addEventListener("pagehide", mute);

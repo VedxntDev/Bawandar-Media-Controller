@@ -83,7 +83,7 @@
     }
   }
 
-  function surface(plot, time, quiet) {
+  function surface(plot, time) {
     for (let row = 0; row < 84; row++) {
       const t = row / 84;
       const depth = sin(t * Math.PI) ** 1.3;
@@ -94,15 +94,8 @@
           0.048 * sin(u * 1.1 + 3 * t) +
           0.022 * sin(u * 2.54 + t * 0.56 + 0.6) +
           0.017 * sin(x * 15 + t * 2 - time * 0.21);
-        const detail = 0.009 * sin(13 * u + 0.006 * time + row * 0.1) + 0.012 * sin(u * 5 + t * 3);
-        const y = quiet
-          ? 0.36 + 0.35 * t + swell * 2.58
-          : 0.825 + 0.19 * t + (swell + detail * 0.32) * min(2.15, Math.abs(x) * 3.8);
-        plot(
-          x,
-          y,
-          (quiet ? 0.21 : 0.068) * depth * (0.78 + 0.33 * sin(u + row * 0.18) + 0.31 * cos(1.35 * u)),
-        );
+        const y = 0.36 + 0.35 * t + swell * 2.58;
+        plot(x, y, 0.21 * depth * (0.78 + 0.33 * sin(u + row * 0.18) + 0.31 * cos(1.35 * u)));
       }
     }
   }
@@ -175,7 +168,7 @@
       pen.textAlign = "center";
       for (let i = 0; i < steps; i++) {
         const v = i / (steps - 1);
-        const ink = dark ? [255, 193 + 78 * v, 123 + 149 * v] : [97 - 84 * v, 62 - 51 * v, 19 - 6 * v];
+        const ink = dark ? [103 + 178 * v, 163 + 103 * v, 255] : [37 - 34 * v, 98 - 76 * v, 162 - 115 * v];
         pen.fillStyle = "rgba(" + ink.join(",") + "," + min(1, 0.17 + v * 1.08) + ")";
         pen.fillText(ramp[floor(v * (ramp.length - 1))], (i + 0.5) * cell, leading * 0.53);
         pen.fillText(accent[floor(v * (accent.length - 1))], (i + 0.5) * cell, leading * 1.53);
@@ -202,8 +195,8 @@
       frame = paint.createImageData(w, h);
       light = frame.data;
       const aspectScale = (h * leading) / cell;
-      scale = stacked ? min(w * 0.91, max(w * 0.68, aspectScale)) : min(aspectScale, w * 0.747);
-      origin = w * (stacked ? 0.49 : 0.567);
+      scale = stacked ? min(w * 0.91, max(w * 0.68, aspectScale)) : min(aspectScale, w * 0.75);
+      origin = w * (stacked ? 0.5 : 0.568);
       // Compensate for how many pixels each simulated strand covers.
       alpha = (scale * h) / 56000;
       palette();
@@ -230,7 +223,7 @@
         vortex(plot, t, lean, power);
         breeze(plot, t, lean);
       }
-      surface(plot, t, quiet);
+      if (quiet) surface(plot, t);
       const exposure = (1 + 0.31 * power) * 1.83 * alpha;
       for (let i = 0; i < field.length; i++) {
         if (!field[i]) {
@@ -239,10 +232,10 @@
         }
         const intensity = 1 - exp(-field[i] * exposure);
         const k = i * 4;
-        light[k] = dark ? 255 : 123;
-        light[k + 1] = dark ? 161 + 85 * intensity : 73;
-        light[k + 2] = dark ? 71 + 151 * intensity : 16;
-        light[k + 3] = intensity * (dark ? 176 : 132);
+        light[k] = dark ? 62 + 171 * intensity : 27;
+        light[k + 1] = dark ? 146 + 106 * intensity : 85;
+        light[k + 2] = dark ? 255 : 180;
+        light[k + 3] = intensity * (dark ? 175 : 116);
       }
       paint.putImageData(frame, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -325,7 +318,7 @@
       target = 0;
     });
     hero.addEventListener("pointerdown", (e) => {
-      if (raf && !e.target.closest("a,button,.sampler")) gust = 2.4;
+      if (raf && !e.target.closest("a,button")) gust = 2.4;
     });
   }
   scene(select("#wind"), false);

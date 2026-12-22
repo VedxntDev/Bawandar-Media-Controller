@@ -23,7 +23,7 @@ function describe(button, text) {
 function applyTheme(theme) {
   const dark = theme === "dark";
   root.dataset.theme = theme;
-  select('meta[name="theme-color"]').content = dark ? "#0b0c0d" : "#faf9f4";
+  select('meta[name="theme-color"]').content = dark ? "#05070b" : "#f4f7fb";
   describe(themeButton, dark ? "Switch to light mode" : "Switch to dark mode");
 }
 applyTheme(root.dataset.theme);

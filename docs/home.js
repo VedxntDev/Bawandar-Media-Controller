@@ -1,3 +1,16 @@
+// Keep the opening sky continuous behind the header until the reader scrolls.
+const masthead = select(".home-header");
+function updateHeader() {
+  masthead.classList.toggle("scrolled", scrollY > 6);
+}
+window.addEventListener("scroll", updateHeader, { passive: true });
+updateHeader();
+
+// Keep a single install action in view as the visitor scrolls past the introduction.
+new IntersectionObserver(([entry]) => {
+  masthead.classList.toggle("past-install", entry.boundingClientRect.bottom <= 0);
+}).observe(select(".hero [data-install]"));
+
 // Repeat the marks visually but announce each service just once.
 const services = select(".services");
 const serviceWindow = select(".service-window", services);
@@ -108,7 +121,7 @@ let lastPlayed = music;
 const duckLevel = select("#duck-level");
 let clock;
 const bento = select(".bento");
-const sessions = createSessions(music, selectTrack, render, renderTime, () => onCall);
+const sessions = createSessions(music, render, renderTime, () => onCall);
 duckLevel.onchange = () => {
   if (!clip.playing && !onCall) toggleTab(clip);
   else updateVolume();
@@ -129,13 +142,6 @@ function updateVolume() {
   sessions.volume(volume);
   select(".duck").classList.toggle("lowered", ducking && music.playing);
   level.textContent = music.playing ? volume + "%" : "Paused";
-  select(".sample-title span").textContent = !sessions.enabled
-    ? "Play to test fades"
-    : !music.playing
-      ? onCall
-        ? "Paused for call"
-        : "Paused"
-      : (ducking ? "Faded to " : "Volume ") + volume + "%";
   Array.from(wave.children).forEach((bar, i) => bar.classList.toggle("quiet", i >= volume * 0.8));
 }
 function setIcon(button, playing) {
@@ -175,11 +181,6 @@ function render() {
   batch.textContent = playing && !pausedTogether.length ? "Pause all" : "Resume all";
   select("span", clipButton).textContent = clip.playing ? "Pause clip" : "Play clip";
   setIcon(clipButton, clip.playing);
-  select("#quick-clip span").textContent = clip.playing ? "End fade" : "Test fade";
-  setIcon(select("#quick-clip"), clip.playing);
-  select("#quick-clip").setAttribute("aria-pressed", String(clip.playing));
-  select("#quick-call span").textContent = onCall ? "End call" : "Test call";
-  select("#quick-call").setAttribute("aria-pressed", String(onCall));
   select("span", callButton).textContent = onCall ? "End call" : "Start call";
   callButton.setAttribute("aria-pressed", String(onCall));
   select(".calls").classList.toggle("on-call", onCall);
@@ -267,8 +268,6 @@ function selectTrack(tab, step) {
 const recordButton = select("#record-toggle");
 recordButton.onclick = () => toggleTab(music);
 clipButton.onclick = () => toggleTab(clip);
-select("#quick-clip").onclick = () => clipButton.click();
-select("#quick-call").onclick = () => callButton.click();
 callButton.onclick = () => {
   onCall = !onCall;
   if (onCall) {
