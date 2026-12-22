@@ -7,10 +7,10 @@
 :root {
   --cover: url(assets/midnight.svg);
   --landscape: url(assets/dawn.webp);
-  --shelf: rgba(255, 255, 255, 0.78);
+  --shelf: rgba(235, 238, 244, 0.82);
   --line: #15264629;
-  --control: #f4f7fe;
-  --headline: #536681;
+  --control: #e4e8f1;
+  --headline: #4b5d78;
   scroll-padding-top: calc(var(--nav-height) + 10px);
 }
 [data-theme="dark"] {
@@ -73,6 +73,10 @@ header.home-header {
 }
 .hero .illustration {
   background: var(--landscape) center/100% 100% no-repeat;
+  filter: brightness(0.92) saturate(0.96);
+}
+[data-theme="dark"] .hero .illustration {
+  filter: none;
 }
 #wind,
 #wake {

@@ -6,14 +6,14 @@
 }
 :root {
   color-scheme: light;
-  --paper: #fcfdff;
-  --stage: #f4f7fb;
+  --paper: #ebeef4;
+  --stage: #e3e7f0;
   --ink: #0c1220;
-  --gray: #515c71;
-  --subtle: #66738a;
-  --stroke: #d9e1ee;
-  --panel: #f4f7fc;
-  --inset: #e7edf8;
+  --gray: #465166;
+  --subtle: #5a667d;
+  --stroke: #c8d1e0;
+  --panel: #e6eaf2;
+  --inset: #dce2ec;
   --accent: #225bb9;
   --signal: #9dc7ff;
   --hover: #154bab;
