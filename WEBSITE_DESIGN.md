@@ -8,7 +8,7 @@ The ASCII tornado is the only moving illustration above the fold. Keep the left 
 
 ## Type and colour
 
-Use Familjen Grotesk for page and section headings, Geist for copy, labels and controls. Set the headline on two lines with the second in a softer tone. Keep paragraphs short enough to scan beside the artwork.
+Use Newsreader for page and section headings, Geist for copy, labels and controls. Set the headline on two lines with the second in a softer tone. Keep paragraphs short enough to scan beside the artwork.
 
 | Role | Dark | Light |
 | --- | --- | --- |

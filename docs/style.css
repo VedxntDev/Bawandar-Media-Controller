@@ -1,12 +1,13 @@
 @font-face {
-  font-family: "Familjen Grotesk";
-  src: url(assets/familjen-grotesk.woff2) format("woff2");
-  font-weight: 400 700;
+  font-family: Newsreader;
+  src: url(assets/newsreader.woff2) format("woff2");
+  font-weight: 200 800;
   font-display: swap;
 }
 h1,
 h2 {
-  font-family: "Familjen Grotesk", Geist, sans-serif;
+  font-family: Newsreader, Georgia, serif;
+  word-spacing: 0.015em;
 }
 @font-face {
   font-family: Geist;
@@ -135,8 +136,8 @@ svg {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.045em;
-  font-weight: 490;
+  letter-spacing: -0.035em;
+  font-weight: 440;
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -144,6 +145,7 @@ h2 {
   font-size: var(--heading);
 }
 h3 {
+  font-weight: 490;
   font-size: 1.48em;
   letter-spacing: -0.04em;
 }
@@ -264,9 +266,9 @@ nav a:hover,
 }
 h1 {
   font-size: clamp(5rem, 7.56vw, 10rem);
-  font-weight: 490;
-  line-height: 0.975;
-  letter-spacing: -0.053em;
+  font-weight: 425;
+  line-height: 1;
+  letter-spacing: -0.024em;
   margin-left: -0.048em;
 }
 h1 .dot {

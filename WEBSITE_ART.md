@@ -36,7 +36,7 @@ Make a NIGHT EDITION of image 1, the peaceful headphones at sunset landscape. Im
 
 ## Type and service marks
 
-Headings use [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) under the [SIL Open Font License](docs/assets/Familjen-OFL.txt). The interface uses [Geist](https://github.com/vercel/geist-font) under the [SIL Open Font License](docs/assets/Geist-LICENSE.txt). The platform marks come from [Simple Icons](https://simpleicons.org/) and [Gil Bárbara’s logos collection](https://github.com/gilbarbara/logos). These marks belong to their respective owners and identify compatible services.
+Headings use [Newsreader](https://github.com/productiontype/Newsreader) under the [SIL Open Font License](docs/assets/Newsreader-OFL.txt). The interface uses [Geist](https://github.com/vercel/geist-font) under the [SIL Open Font License](docs/assets/Geist-LICENSE.txt). The platform marks come from [Simple Icons](https://simpleicons.org/) and [Gil Bárbara’s logos collection](https://github.com/gilbarbara/logos). These marks belong to their respective owners and identify compatible services.
 
 ## Bawandar Sessions
 
