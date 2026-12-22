@@ -263,7 +263,13 @@ async function verify(browser) {
   await page.reload();
   await page.setViewportSize({ width: 390, height: 844 });
   await q("#menu-toggle").click();
+  assert(await q("#menu a").first().evaluate((link) => link === document.activeElement));
+  await page.keyboard.press("Escape");
+  assert.equal(await q("#menu-toggle").getAttribute("aria-expanded"), "false");
+  assert(await q("#menu-toggle").evaluate((button) => button === document.activeElement));
+  await page.keyboard.press("Enter");
   await q("#menu a[href='#features']").click();
+  await q("#menu a[href='#features'][aria-current='location']").waitFor({ state: "attached" });
   assert(await q("#menu").isHidden());
   await q("#record-toggle").click();
   assert.equal(await q(".playlist.stopped").count(), 1);

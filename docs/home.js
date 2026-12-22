@@ -1,9 +1,22 @@
 // Keep the opening sky continuous behind the header until the reader scrolls.
 const masthead = select(".home-header");
+const sectionLinks = all('#menu a[href^="#"]').map((link) => ({ link, section: select(link.hash) }));
+let activeLink;
 function updateHeader() {
+  const marker = masthead.offsetHeight + innerHeight * 0.2;
+  const current = sectionLinks.find(({ section }) => {
+    const { top, bottom } = section.getBoundingClientRect();
+    return top <= marker && bottom > marker;
+  })?.link;
+  if (activeLink !== current) {
+    activeLink?.removeAttribute("aria-current");
+    current?.setAttribute("aria-current", "location");
+    activeLink = current;
+  }
   masthead.classList.toggle("scrolled", scrollY > 6);
 }
 window.addEventListener("scroll", updateHeader, { passive: true });
+new ResizeObserver(updateHeader).observe(document.body);
 updateHeader();
 
 // Keep a single install action in view as the visitor scrolls past the introduction.

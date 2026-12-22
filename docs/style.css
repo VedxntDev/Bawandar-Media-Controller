@@ -1214,14 +1214,10 @@ video {
     display: grid;
     place-content: center;
     gap: 5px;
-    width: 36px;
-    height: 42px;
-    margin-right: -8px;
   }
   #menu-toggle span {
     background: currentColor;
     height: 2px;
-    width: 21px;
     transition: transform var(--ease);
   }
   #menu-toggle[aria-expanded="true"] span:first-child {
@@ -1229,25 +1225,6 @@ video {
   }
   #menu-toggle[aria-expanded="true"] span:last-child {
     transform: translateY(-3.5px) rotate(-45deg);
-  }
-  #menu {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--paper);
-    padding: 12px var(--gutter) 22px;
-    box-shadow: 0 14px 18px #0001;
-    font-size: 1.125rem;
-  }
-  #menu.open {
-    display: block;
-  }
-  #menu a {
-    display: block;
-    padding: 12px 0;
-    border-top: 1px solid var(--stroke);
   }
   .ending {
     display: flex;
@@ -1738,25 +1715,6 @@ video {
 }
 
 /* Small changes of state accompany each interaction. */
-#menu a {
-  position: relative;
-}
-#menu a:after {
-  content: "";
-  position: absolute;
-  bottom: -5px;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transition: transform var(--ease);
-  transform-origin: left;
-}
-#menu a:hover:after,
-#menu a:focus-visible:after {
-  transform: scaleX(1);
-}
 .btn {
   position: relative;
   overflow: hidden;
@@ -1906,41 +1864,88 @@ details[open] p {
   }
 }
 
+/* Keep the links centred when install or sound controls appear. */
+.nav-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  column-gap: 12px;
+  white-space: nowrap;
+}
+.nav-bar .brand {
+  justify-self: start;
+}
+.nav-actions {
+  justify-self: end;
+  gap: 5px;
+}
+.nav-actions .small {
+  margin-left: 6px;
+}
+.nav-actions .github,
+#menu-toggle,
+#theme {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  transition:
+    background var(--ease),
+    color var(--ease);
+}
+.nav-actions .github,
 #menu a {
   color: var(--gray);
 }
+.nav-actions .github:hover,
+#menu-toggle:hover,
+#menu-toggle[aria-expanded="true"],
+#theme:hover,
 #menu a:hover,
-#menu a[aria-current="page"] {
+#menu a:focus-visible {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
   color: var(--ink);
 }
-#menu a:after {
-  height: 1px;
+#menu {
+  gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--ink) 13%, transparent);
+  background: color-mix(in srgb, var(--panel) 74%, transparent);
+  box-shadow: 0 3px 12px #00000008;
+  padding: 4px;
+  border-radius: 14px;
 }
-.github {
-  opacity: 0.8;
+#menu a {
+  position: relative;
+  font-weight: 480;
+  border-radius: 9px;
+  padding: 8px clamp(10px, 1.05vw, 18px);
+  line-height: 1.35;
+  transition:
+    background var(--ease),
+    color var(--ease);
 }
-.github:hover {
-  opacity: 1;
+#menu a[aria-current] {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
 }
-#menu [aria-current="page"]::after {
-  transform: scaleX(1);
+@media (min-width: 761px) {
+  #menu .changelog-link {
+    margin-left: 13px;
+  }
+  #menu .changelog-link::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 26%;
+    height: 48%;
+    width: 1px;
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
 }
 @media (min-width: 761px) and (max-width: 1080px) {
-  #menu {
-    gap: 2.3vw;
+  .nav-bar {
+    column-gap: 8px;
   }
-}
-@media (min-width: 761px) and (max-width: 920px) {
-  :root {
-    --gutter: 4.5vw;
-  }
-  #menu {
-    font-size: 0.875rem;
-    gap: clamp(12px, 10vw - 66px, 22px);
-  }
-  .nav-actions .small {
-    font-size: 0.875rem;
-    padding-inline: 12px;
+  #menu a {
+    padding-inline: 8px;
   }
   .nav-actions .extension {
     display: none;
@@ -1948,16 +1953,114 @@ details[open] p {
   .nav-actions .compact-install {
     display: inline;
   }
+  .nav-actions .small {
+    padding-inline: 12px;
+  }
+}
+@media (min-width: 761px) and (max-width: 920px) {
+  :root {
+    --gutter: 4.5vw;
+  }
+}
+@media (min-width: 761px) and (max-width: 855px) {
   .nav-bar .brand {
-    font-size: 1.28rem;
+    font-size: 1.24rem;
+  }
+  .nav-bar {
+    column-gap: 6px;
+  }
+  #menu {
+    gap: 0;
+    font-size: 0.8125rem;
+  }
+  #menu a {
+    padding-inline: 6px;
+  }
+  .nav-actions {
+    gap: 2px;
+  }
+  .nav-actions .small {
+    margin-left: 0;
+    padding-inline: 9px;
+  }
+  .nav-actions .small svg {
+    display: none;
   }
 }
 @media (max-width: 760px) {
-  #menu [aria-current="page"] {
-    color: var(--hover, #255bb3);
+  .nav-bar {
+    grid-template-columns: 1fr auto;
+    column-gap: 0;
+  }
+  .nav-actions .small {
+    margin-left: 0;
+  }
+  #menu-toggle {
+    height: 42px;
+    width: 40px;
+    margin-right: -8px;
+  }
+  #menu-toggle span {
+    border-radius: 2px;
+    width: 19px;
+  }
+  #menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: var(--gutter);
+    width: min(360px, 100% - 2 * var(--gutter));
+    padding: 7px;
+    background: var(--paper);
+    box-shadow:
+      0 18px 42px #0003,
+      0 4px 12px #0001;
+    max-height: calc(100dvh - var(--nav-height) - 20px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: 1rem;
+  }
+  #menu.open {
+    display: grid;
+  }
+  #menu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink);
+    padding: 14px;
   }
   #menu a::after {
-    display: none;
+    content: "";
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    opacity: 0.55;
+    margin-right: 4px;
+  }
+  #menu .changelog-link {
+    margin-top: 11px;
+  }
+  #menu .changelog-link::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    inset-inline: 12px;
+    height: 1px;
+    background: var(--stroke);
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-paused]) #menu.open {
+    animation: menu-enter 0.18s ease-out;
+  }
+  @keyframes menu-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
   }
 }
 

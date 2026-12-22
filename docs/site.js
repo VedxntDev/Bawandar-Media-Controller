@@ -44,15 +44,23 @@ const menuToggle = select("#menu-toggle");
 function toggleMenu(open) {
   menu.classList.toggle("open", open);
   menuToggle.setAttribute("aria-expanded", String(open));
+  if (open) select("a", menu).focus({ preventScroll: true });
 }
 menuToggle.addEventListener("click", () => toggleMenu(!menu.classList.contains("open")));
-document.addEventListener("click", (e) => {
-  if (!menuToggle.contains(e.target)) toggleMenu(false);
+matchMedia("(max-width: 760px)").addEventListener("change", () => toggleMenu(false));
+function closeOutsideMenu(event) {
+  if (menu.classList.contains("open") && !menuToggle.contains(event.target) && !menu.contains(event.target))
+    toggleMenu(false);
+}
+menu.addEventListener("click", (event) => {
+  if (event.target.closest("a")) toggleMenu(false);
 });
+document.addEventListener("click", closeOutsideMenu);
+document.addEventListener("focusin", closeOutsideMenu);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && menu.classList.contains("open")) {
     toggleMenu(false);
-    menuToggle.focus();
+    menuToggle.focus({ preventScroll: true });
   }
 });
 for (const dialog of all("dialog")) {

@@ -234,7 +234,7 @@ header.home-header {
 .sound-stop:hover {
   background: var(--panel);
 }
-@media (max-width: 1150px) {
+@media (max-width: 1340px) {
   .sound-stop span {
     display: none;
   }
