@@ -31,7 +31,7 @@ applyTheme(root.dataset.theme);
 function prepareTheme() {
   if (!select(".hero")) return;
   const print = new Image();
-  print.src = root.dataset.theme === "dark" ? "assets/storm.webp" : "assets/storm-night.webp";
+  print.src = root.dataset.theme === "dark" ? "assets/sessions-day.webp" : "assets/sessions-night.webp";
   return print;
 }
 themeButton.addEventListener("pointerenter", prepareTheme);
@@ -88,4 +88,34 @@ for (const link of all("[data-install]")) {
       select("#setup").showModal();
     };
   }
+}
+
+// Let visitors on a phone take the install page to a desktop browser.
+if (!STORE_URL) {
+  const setup = select("#setup");
+  const handoff = document.createElement("button");
+  handoff.className = "desktop-link";
+  handoff.type = "button";
+  handoff.textContent = "Copy link for desktop";
+  handoff.setAttribute("aria-live", "polite");
+  const home =
+    location.protocol === "file:" ? "https://bawandar-sigma.vercel.app/" : new URL("./", location.href).href;
+  handoff.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(home);
+      handoff.textContent = "Link copied";
+    } catch {
+      const field = document.createElement("input");
+      field.readOnly = true;
+      field.value = home;
+      field.className = "desktop-link";
+      field.setAttribute("aria-label", "Copy this link to open on desktop");
+      handoff.replaceWith(field);
+      field.select();
+    }
+  };
+  setup.addEventListener("close", () => {
+    handoff.textContent = "Copy link for desktop";
+  });
+  select("p", setup).after(handoff);
 }

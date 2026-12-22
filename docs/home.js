@@ -59,6 +59,7 @@ const demo = select("#demo");
 const video = select("video", demo);
 select(".watch").onclick = (event) => {
   event.preventDefault();
+  sessions.mute();
   demo.showModal();
   video.play().catch(() => {
     /* Native controls remain available. */
@@ -73,12 +74,12 @@ demo.onclose = () => {
 const music = {
   site: "Spotify",
   tracks: [
-    ["Midnight Signal", "Northline", 220],
-    ["Side A", "Sun Atlas", 191],
-    ["Quiet Weather", "Northline", 284],
+    ["Midnight Signal", "Bawandar", 24, "midnight"],
+    ["Side A", "Bawandar", 20, "side-a"],
+    ["Quiet Weather", "Bawandar", 32, "weather"],
   ],
   index: 0,
-  elapsed: 66,
+  elapsed: 0,
   playing: true,
 };
 const clip = {
@@ -86,7 +87,7 @@ const clip = {
   tracks: [
     ["Lisbon in 30 seconds", "City Walks", 30],
     ["A day in Kyoto", "Field Notes", 112],
-    ["Inside the studio", "Sun Atlas", 83],
+    ["Inside the studio", "Sun Atlas", 493],
   ],
   index: 0,
   elapsed: 5,
@@ -103,6 +104,15 @@ let pausedForCall = false;
 let pausedTogether = [];
 let restoreTimer;
 let ducking = false;
+let lastPlayed = music;
+const duckLevel = select("#duck-level");
+let clock;
+const bento = select(".bento");
+const sessions = createSessions(music, selectTrack, render, renderTime, () => onCall);
+duckLevel.onchange = () => {
+  if (!clip.playing && !onCall) toggleTab(clip);
+  else updateVolume();
+};
 
 for (let i = 0; i < 80; i++) {
   const bar = document.createElement("i");
@@ -114,14 +124,25 @@ for (let i = 0; i < 80; i++) {
 }
 function updateVolume() {
   wave.classList.toggle("silent", !music.playing);
-  const volume = music.playing ? (ducking ? 18 : 74) : 0;
+  const limit = Number(duckLevel.value) || (clip.tracks[clip.index][2] <= 180 ? 18 : 10);
+  const volume = music.playing ? (ducking ? limit : 74) : 0;
+  sessions.volume(volume);
+  select(".duck").classList.toggle("lowered", ducking && music.playing);
   level.textContent = music.playing ? volume + "%" : "Paused";
+  select(".sample-title span").textContent = !sessions.enabled
+    ? "Play to test fades"
+    : !music.playing
+      ? onCall
+        ? "Paused for call"
+        : "Paused"
+      : (ducking ? "Faded to " : "Volume ") + volume + "%";
   Array.from(wave.children).forEach((bar, i) => bar.classList.toggle("quiet", i >= volume * 0.8));
 }
 function setIcon(button, playing) {
   select("use", button).setAttribute("href", playing ? "#pause" : "#play");
 }
 function time(seconds) {
+  seconds = Math.floor(seconds);
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 function renderTime(tab) {
@@ -139,7 +160,7 @@ function render() {
     const [title, artist] = tab.tracks[tab.index];
     const node = tab.node;
     select("strong", node).textContent = title;
-    select(".meta span", node).textContent = artist + " · " + tab.site;
+    select(".meta span", node).textContent = tab.site + " · " + artist;
     node.classList.toggle("playing", tab.playing);
     const toggle = select("[data-toggle]", node);
     setIcon(toggle, tab.playing);
@@ -151,9 +172,14 @@ function render() {
   select(".playlist").classList.toggle("stopped", !music.playing);
   const playing = tabs.filter((t) => t.playing).length;
   select(".batch span").textContent = playing ? playing + " playing" : "Paused";
-  batch.textContent = playing ? "Pause all" : "Resume all";
+  batch.textContent = playing && !pausedTogether.length ? "Pause all" : "Resume all";
   select("span", clipButton).textContent = clip.playing ? "Pause clip" : "Play clip";
   setIcon(clipButton, clip.playing);
+  select("#quick-clip span").textContent = clip.playing ? "End fade" : "Test fade";
+  setIcon(select("#quick-clip"), clip.playing);
+  select("#quick-clip").setAttribute("aria-pressed", String(clip.playing));
+  select("#quick-call span").textContent = onCall ? "End call" : "Test call";
+  select("#quick-call").setAttribute("aria-pressed", String(onCall));
   select("span", callButton).textContent = onCall ? "End call" : "Start call";
   callButton.setAttribute("aria-pressed", String(onCall));
   select(".calls").classList.toggle("on-call", onCall);
@@ -174,11 +200,17 @@ function render() {
     }, 1500);
   }
   updateVolume();
+  sessions.sync();
+  updateClock();
+  select(".key-feedback").textContent = tabs
+    .map((tab) => tab.site + " " + (tab.playing ? "playing" : "paused"))
+    .join(" · ");
 }
 function toggleTab(tab) {
   if (tab === music && onCall) {
     pausedForCall = false;
   }
+  lastPlayed = tab;
   tab.playing = !tab.playing;
   pausedTogether = [];
   render();
@@ -190,38 +222,53 @@ for (const tab of tabs) {
   select("input", tab.node).setAttribute("aria-label", "Seek " + tab.site);
   select("input", tab.node).oninput = (event) => {
     tab.elapsed = Number(event.target.value);
+    if (tab === music) sessions.seek(tab.elapsed);
     renderTime(tab);
   };
   select("[data-toggle]", tab.node).onclick = () => toggleTab(tab);
+  const solo = select("[data-solo]", tab.node);
+  describe(solo, "Solo " + tab.site);
+  solo.onclick = () => {
+    lastPlayed = tab;
+    pausedTogether = tabs.filter(
+      (other) => other !== tab && (other.playing || pausedTogether.includes(other)),
+    );
+    for (const other of tabs) other.playing = other === tab;
+    pausedForCall = false;
+    render();
+  };
   for (const button of all("[data-step]", tab.node)) {
     const step = Number(button.dataset.step);
     button.setAttribute("aria-label", (step > 0 ? "Next " : "Previous ") + tab.site + " track");
-    button.onclick = () => {
-      tab.index = (tab.index + tab.tracks.length + step) % tab.tracks.length;
-      tab.elapsed = 0;
-      render();
-      if (canAnimate()) {
-        select(".art", tab.node).animate(
-          [
-            { opacity: 0.3, transform: "rotateY(" + step * 90 + "deg)" },
-            { opacity: 1, transform: "rotateY(0)" },
-          ],
-          { id: "entrance", duration: 350, easing: "ease-out" },
-        );
-        select(".meta strong", tab.node).animate(
-          [
-            { opacity: 0, transform: "translateX(" + step * 14 + "px)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { id: "entrance", duration: 300, easing: "ease-out" },
-        );
-      }
-    };
+    button.onclick = () => selectTrack(tab, step);
+  }
+}
+function selectTrack(tab, step) {
+  tab.index = (tab.index + tab.tracks.length + step) % tab.tracks.length;
+  tab.elapsed = 0;
+  render();
+  if (canAnimate()) {
+    select(".art", tab.node).animate(
+      [
+        { opacity: 0.3, transform: "rotateY(" + step * 90 + "deg)" },
+        { opacity: 1, transform: "rotateY(0)" },
+      ],
+      { id: "entrance", duration: 350, easing: "ease-out" },
+    );
+    select(".meta strong", tab.node).animate(
+      [
+        { opacity: 0, transform: "translateX(" + step * 14 + "px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { id: "entrance", duration: 300, easing: "ease-out" },
+    );
   }
 }
 const recordButton = select("#record-toggle");
 recordButton.onclick = () => toggleTab(music);
 clipButton.onclick = () => toggleTab(clip);
+select("#quick-clip").onclick = () => clipButton.click();
+select("#quick-call").onclick = () => callButton.click();
 callButton.onclick = () => {
   onCall = !onCall;
   if (onCall) {
@@ -235,7 +282,7 @@ callButton.onclick = () => {
 };
 batch.onclick = () => {
   const playing = tabs.filter((tab) => tab.playing);
-  if (playing.length) {
+  if (playing.length && !pausedTogether.length) {
     pausedTogether = playing;
     for (const tab of playing) tab.playing = false;
   } else {
@@ -247,25 +294,31 @@ batch.onclick = () => {
   render();
 };
 render();
-let clock;
-new IntersectionObserver(([entry]) => {
-  entry.target.classList.toggle("in-view", entry.isIntersecting);
-  clearInterval(clock);
-  if (entry.isIntersecting) {
-    clock = setInterval(() => {
-      if (document.hidden || select("dialog[open]")) return;
-      for (const tab of tabs) {
-        if (!tab.playing) continue;
-        tab.elapsed++;
-        if (tab.elapsed >= tab.tracks[tab.index][2]) {
-          tab.elapsed = 0;
-          if (tab === clip) toggleTab(clip);
-        }
-        renderTime(tab);
-      }
-    }, 1000);
+// The hero can start a timed clip before the visitor reaches the feature cards.
+function tick() {
+  if (document.hidden || select("dialog[open]")) return;
+  for (const tab of tabs) {
+    if (!tab.playing || (tab === music && sessions.enabled)) continue;
+    tab.elapsed = Math.floor(tab.elapsed) + 1;
+    if (tab.elapsed >= tab.tracks[tab.index][2]) {
+      tab.elapsed = 0;
+      if (tab === clip) toggleTab(clip);
+    }
+    renderTime(tab);
   }
-}).observe(select(".bento"));
+}
+function updateClock() {
+  const running = clip.playing || (bento.classList.contains("in-view") && music.playing && !sessions.enabled);
+  if (running && !clock) clock = setInterval(tick, 1000);
+  if (!running && clock) {
+    clearInterval(clock);
+    clock = null;
+  }
+}
+new IntersectionObserver(([entry]) => {
+  bento.classList.toggle("in-view", entry.isIntersecting);
+  updateClock();
+}).observe(bento);
 
 // Keyboard illustration follows the selected action and operating system.
 const commands = all("[data-key]");
@@ -297,6 +350,26 @@ for (const button of commands) {
     for (const row of commands) row.setAttribute("aria-pressed", String(button === row));
     stage.classList.toggle("single", button.hasAttribute("data-single"));
     select(".letter", stage).textContent = button.dataset.key;
+    const single = button.hasAttribute("data-single");
+    const target = single
+      ? lastPlayed
+      : button.dataset.key === "S"
+        ? music
+        : button.dataset.key === "Y"
+          ? clip
+          : null;
+    if (target) toggleTab(target);
+    else batch.click();
+
+    if (canAnimate()) {
+      select(".key-waves", stage).animate(
+        [
+          { transform: "scale(.68)", opacity: 1 },
+          { transform: "scale(1.2)", opacity: 0 },
+        ],
+        { id: "entrance", duration: 550, easing: "ease-out" },
+      );
+    }
     stage.classList.add("pressed");
     clearTimeout(release);
     release = setTimeout(() => stage.classList.remove("pressed"), 180);

@@ -95,6 +95,89 @@ async function checkChangelog(page, home) {
   assert.equal(await q("html").getAttribute("data-theme"), "dark");
 }
 
+async function checkSessions(page) {
+  const q = (selector) => page.locator(selector);
+  const isPlaying = () =>
+    page.waitForFunction(() => {
+      const audio = document.querySelector("#sample");
+      return !audio.paused && audio.currentTime > 0;
+    });
+  const paused = () => q("#sample").evaluate((audio) => audio.paused);
+  assert(await paused());
+  assert.equal(await q("#sample").getAttribute("src"), null);
+  await q("#listen").click();
+  await isPlaying();
+  await q("#quick-clip").click();
+  assert.equal(await q("#level").textContent(), "18%");
+  // End the simulated clip with only the hero visible.
+  await q(".player input")
+    .last()
+    .evaluate((input) => {
+      input.value = Number(input.max) - 1;
+      input.dispatchEvent(new Event("input"));
+    });
+  await page.waitForFunction(() => document.querySelector("#level").textContent === "74%");
+  assert.equal(await q("#quick-clip span").textContent(), "Test fade");
+  await q("#quick-clip").click();
+  await q("#duck-level").selectOption("8");
+  assert.equal(await q("#level").textContent(), "8%");
+  await q("#quick-call").click();
+  assert(await paused());
+  assert.equal(await q("#level").textContent(), "Paused");
+  await q("#quick-call").click();
+  await isPlaying();
+  assert.equal(await q("#level").textContent(), "8%");
+  for (const [title, src] of [
+    ["Side A", "side-a"],
+    ["Quiet Weather", "weather"],
+    ["Midnight Signal", "midnight"],
+  ]) {
+    await q("[data-skip='1']").click();
+    await isPlaying();
+    assert.equal(await q(".sample-title strong").textContent(), title);
+    assert.equal(await q("#sample").getAttribute("src"), "assets/" + src + ".mp3");
+    assert.equal(await q(".player strong").first().textContent(), title);
+  }
+  await q(".scrubber input").press("Home");
+  await q(".scrubber input").press("PageUp");
+  await page.waitForFunction(() => document.querySelector("#sample").currentTime > 2);
+  await q("[data-solo]").last().click();
+  assert(await paused());
+  assert.equal(await q("#batch").textContent(), "Resume all");
+  await q("#batch").click();
+  await isPlaying();
+  assert.equal(await q(".player.playing").count(), 2);
+  await q("footer").scrollIntoViewIfNeeded();
+  assert(await q(".sound-stop").evaluate((el) => el.getBoundingClientRect().top >= 0));
+  await q(".sound-stop").click();
+  assert(await paused());
+  assert.equal(await q("#audition").getAttribute("aria-pressed"), "false");
+  await q("#audition").click();
+  await isPlaying();
+  await q("#audition").click();
+  assert(await paused());
+
+  if ((await q("header [data-install]").getAttribute("aria-haspopup")) === "dialog") {
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.copied = text;
+          },
+        },
+      }),
+    );
+    await q("header [data-install]").click();
+    await q("#setup .desktop-link").click();
+    const home = new URL(page.url());
+    assert.equal(
+      await page.evaluate(() => window.copied),
+      home.protocol === "file:" ? "https://bawandar-sigma.vercel.app/" : new URL("./", home).href,
+    );
+    await page.keyboard.press("Escape");
+  }
+}
+
 async function verify(browser) {
   const url = process.argv[2] || pathToFileURL(resolve(__dirname, "../docs/index.html")).href;
   const page = await browser.newPage({ reducedMotion: "reduce" });
@@ -137,6 +220,9 @@ async function verify(browser) {
     assert(Math.abs(bottom - height) < 12, "hero should fill the opening screen at " + width);
   }
   await checkChangelog(page, url);
+  await checkSessions(page);
+  await page.goto(url);
+  await page.reload();
   await page.setViewportSize({ width: 390, height: 844 });
   await q("#menu-toggle").click();
   await q("#menu a[href='#features']").click();

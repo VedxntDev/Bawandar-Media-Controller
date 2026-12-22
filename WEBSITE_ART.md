@@ -1,6 +1,6 @@
 # Bawandar site artwork
 
-The two original illustrations were made with the built-in ImageGen tool. The site serves WebP versions. The [night share card](docs/assets/share-night.png) is a 1200 × 630 rendering of the wordmark, headline and opening illustration.
+The original illustrations were made with the built-in ImageGen tool. The site serves WebP versions. The [night share card](docs/assets/share-sessions.png) is a 1200 × 630 rendering of the wordmark, headline and opening illustration.
 
 ## [Storm](docs/assets/storm.webp)
 
@@ -27,3 +27,22 @@ Make a NIGHT EDITION of image 1, the peaceful headphones at sunset landscape. Im
 ## Type and service marks
 
 The site uses [Geist](https://github.com/vercel/geist-font) under the [SIL Open Font License](docs/assets/Geist-LICENSE.txt). The platform marks come from [Simple Icons](https://simpleicons.org/) and [Gil Bárbara’s logos collection](https://github.com/gilbarbara/logos). These marks belong to their respective owners and identify compatible services.
+
+## Bawandar Sessions
+
+The built-in ImageGen tool created both opening prints. The night print was the reference image for the day print. The website overlays the interactive wind, light and groove animations on the WebP assets. The prompts below are the final inputs.
+
+### [Night](docs/assets/sessions-night.webp)
+
+Create only a glorious full-bleed, wide cinematic panoramic 1.85:1 illustration for a premium music product, a finely engraved art print. No letters, no typography, no graphic design layout, no UI. A surreal storm of music at midnight. Rich solid near-black (#0b0c0d) paper with luminous warm ivory and metallic aged brass gold ink, fine analog copperplate crosshatching and screenprinted halftone, dramatic vintage Japanese poster meets antique astronomical engraving. The image composition is a U shape with a clean deep black sky in the top center. Keep the entire upper middle completely blank black, the upper 44 percent between x=12% and x=88% is plain empty near-black sky, with only a few very fine pinprick stars. Leave the center clear for typography and a product to be added MUCH later. Artwork on BOTH left AND right outer edges, and across the bottom third.
+On the RIGHT third, centered at x=80%, a gorgeously intricate, elegant swirling musical tornado with thick and thin ivory and bright golden curved wind lines like shiny vinyl grooves, its wide spinning mouth curling off the right edge towards the top right corner, its slim S-shaped funnel touching down at x=73% y=88% in a dramatic billow of etched dust clouds. Behind the funnel at x=81% y=65%, a single huge glowing flat circular saffron-gold sun about 41% as tall as the image. An airborne metallic vintage audio cassette and one tilted black vinyl LP are perfectly drawn in the spiral. Do not intrude into center. On the LEFT side x=16%, a single LARGE exquisite black vintage pair of over-ear studio headphones, brass detail, bright ivory highlights and their very long cable spiraling in the wind. Also on the left a very prominent foreshortened tilted airborne black vinyl LP with golden center label at x=19% and y=68%, grooves glint in the moonlight; smaller discs receding. Stunning glistening gold fine wind lines and small gold flecks whirl around the objects and sweep close to the left border. Dramatic sweeping curved lines of motion from far left to lower right, strings of stardust. Across bottom 16%, distant engraved mountain ranges in silver and black, dramatic rolling dust clouds in the bottom corners, every tiny line and rock meticulously detailed with golden rimlight, bleed off bottom. Keep a low flat dark valley at the very center. Engraved objects near edges should be heroically large, dramatically foreshortened, sharply delineated, bold chiaroscuro. A luxury vintage hi-fi album sleeve illustration. ONLY colors are deep black, warm ivory and bright brass gold. Sophisticated negative space. No frames, no ornaments, no watermarks, no lettering whatsoever.
+
+### [Day](docs/assets/sessions-day.webp)
+
+Make a DAYLIGHT edition of this exact panoramic engraving. Same composition, framing, aspect ratio, placement and exact size of ALL elements. Replace midnight black sky and black negative space in its middle by warm unprinted ivory white paper (#faf8ef) for a light mode. Re-engrave the same subjects and their shadows in rich detailed deep black India ink on that paper, with aged-brass details in the twirling tornado wind filaments, highlights of brilliant honey gold on the black headphones and their cord and on the two black vinyl discs. Keep the flat saffron gold circle behind the tornado at bottom right. Keep the centered black valley at the very bottom and finely hatched clouds at lower corners. Keep the top and middle center clear white, plain and empty. On the rightmost third the twisting funnel should have strongly contrasted and beautifully detailed black line work with gold. Bold and luminous at the same time. No text, no symbols, no frame or new elements.
+
+### Typography and sound
+
+The italic headings use [Instrument Serif](https://github.com/Instrument/instrument-serif) under the [SIL Open Font License](docs/assets/Instrument-OFL.txt).
+
+[Midnight Signal](docs/assets/midnight.mp3), [Side A](docs/assets/side-a.mp3) and [Quiet Weather](docs/assets/weather.mp3) are original eight-bar instrumental loops synthesized for the demo. The waveforms are derived from their audio levels. All three tracks are hosted with the site and load only after a visitor enables sound.

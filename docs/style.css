@@ -12,7 +12,6 @@
   --orange: #8c661a;
   --body: clamp(1rem, 1.35vw, 1.25rem);
   --nav-height: clamp(76px, 6vw, 98px);
-  --storm: url(assets/storm.webp?v=2);
   --calm: url(assets/calm.webp?v=2);
   --panel: #f0efe8;
   --inset: #eeede6;
@@ -35,7 +34,6 @@
   --gray: #bcbcb9;
   --stroke: #303133;
   --orange: #cca452;
-  --storm: url(assets/storm-night.webp?v=2);
   --calm: url(assets/calm-night.webp?v=2);
   --panel: #1b1c1e;
   --inset: #18191c;
@@ -261,36 +259,6 @@ nav a:hover,
   filter: var(--print-filter);
   mix-blend-mode: var(--blend);
 }
-.hero .illustration {
-  left: 9%;
-  right: -3%;
-}
-.hero .print {
-  background-image: var(--storm);
-}
-.hero .print:before {
-  content: "";
-  position: absolute;
-  inset: 0 100% 0 -15%;
-  background: var(--storm) left bottom / 666.6667% 100%;
-  transform: scaleX(-1);
-  margin-right: -1px;
-}
-#wind {
-  position: absolute;
-  inset: 0 0 0 33%;
-  width: 67%;
-  height: 100%;
-}
-.hero {
-  min-height: clamp(46vw, calc(100svh - var(--nav-height) - 1px), 56vw);
-  display: grid;
-  align-items: center;
-}
-.hero-content {
-  padding: 56px 0 max(92px, 7.5vw);
-  position: relative;
-}
 h1 {
   font-size: clamp(5rem, 7.56vw, 10rem);
   font-weight: 560;
@@ -298,25 +266,8 @@ h1 {
   letter-spacing: -0.053em;
   margin-left: -0.048em;
 }
-.hero h1 > span {
-  display: block;
-}
 h1 .dot {
   color: var(--orange);
-}
-.hero p {
-  max-width: min(34vw, 22.5em);
-  font-size: clamp(1.125rem, 1.48vw, 1.55rem);
-  color: var(--gray);
-  margin-top: clamp(20px, 1.85vw, 34px);
-  letter-spacing: -0.025em;
-  line-height: 1.47;
-}
-.hero-actions {
-  margin-top: clamp(28px, 2.25vw, 42px);
-  display: flex;
-  align-items: center;
-  gap: clamp(23px, 2.25vw, 42px);
 }
 .watch {
   font-size: 1rem;
@@ -609,14 +560,6 @@ h1 .dot {
   display: grid;
   place-items: center;
   padding: 44px 0 56px;
-}
-.rings {
-  height: 110%;
-  aspect-ratio: 1;
-  position: absolute;
-  border-radius: 50%;
-  background: repeating-radial-gradient(var(--ring) 0 1px, transparent 2px 17px);
-  mask-image: radial-gradient(black 54%, transparent 72%);
 }
 .console {
   position: relative;
@@ -1195,7 +1138,6 @@ video {
 }
 
 @media (min-width: 1900px) {
-  .hero-content,
   .ending .wrap {
     margin-left: min(10vw, var(--gutter));
   }
@@ -1203,22 +1145,6 @@ video {
 @media (max-width: 1170px) {
   :root {
     --gutter: 4.8vw;
-  }
-  .hero .illustration {
-    right: -7%;
-    left: 6%;
-  }
-  .hero p {
-    max-width: 36vw;
-  }
-  .hero {
-    min-height: clamp(53vw, calc(100svh - var(--nav-height)), 62vw);
-  }
-  .hero-content {
-    padding-block: 65px 104px;
-  }
-  .hero-actions {
-    gap: 20px;
   }
   .intro p {
     max-width: 23em;
@@ -1230,26 +1156,6 @@ video {
   }
   .github {
     font-size: 0;
-  }
-  .hero .illustration {
-    left: 4%;
-    right: -11%;
-  }
-  .hero p {
-    max-width: 40vw;
-  }
-  h1 {
-    font-size: 7.8vw;
-  }
-  .hero-actions {
-    gap: 18px;
-  }
-  .hero-actions a {
-    font-size: var(--small);
-  }
-  .hero-actions .btn {
-    padding-inline: 16px;
-    min-height: 48px;
   }
   .bento {
     grid-template-columns: 1.06fr 1fr;
@@ -1445,86 +1351,9 @@ video {
     justify-content: space-between;
   }
 }
-@media (min-width: 961px) and (max-aspect-ratio: 7/4) {
-  .hero .illustration {
-    left: 6%;
-    right: -7%;
-  }
-}
-/* On phones and upright tablets the funnel gets the full width below the title. */
-@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
-  .hero {
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: stretch;
-    min-height: calc(100svh - var(--nav-height) - 1px);
-    justify-content: space-between;
-  }
-  .hero-content {
-    margin-block: auto;
-    text-align: center;
-    padding: clamp(44px, 6.5svh, 76px) 0 16px;
-  }
-  h1 {
-    font-size: clamp(3.1rem, 15.85vw, 6.1rem);
-    margin: 0;
-    line-height: 1.01;
-  }
-  .hero p {
-    max-width: 25em;
-    margin: 18px auto 0;
-    font-size: clamp(1rem, 4.25vw, 1.22rem);
-    line-height: 1.45;
-  }
-  .hero-actions {
-    justify-content: center;
-    margin-top: 24px;
-    gap: 22px;
-  }
-  .hero-actions img,
-  .watch svg {
-    width: 20px;
-    height: 20px;
-  }
-  .hero .illustration {
-    position: relative;
-    inset: auto;
-    align-self: flex-start;
-    margin: 12px 0 0 -72%;
-    width: 178%;
-    flex: 1;
-    min-height: clamp(66vw, 395px, 80vw);
-    max-height: 95vw;
-    mask-image: linear-gradient(transparent, black 16%);
-  }
-  .hero .print:before {
-    content: none;
-  }
-}
-@media (min-width: 600px) and (max-width: 1100px) and (max-aspect-ratio: 9/10) {
-  h1 {
-    font-size: clamp(5rem, 10.7vw, 7rem);
-  }
-  .hero-content {
-    padding-top: 5svh;
-  }
-  .hero .illustration {
-    width: 166%;
-    margin-left: -62%;
-  }
-}
 @media (max-width: 375px) {
   .brand {
     font-size: 1.2rem;
-  }
-  .hero-actions {
-    gap: 12px;
-  }
-  .hero-actions a {
-    font-size: 0.84rem;
-  }
-  .hero-actions .btn {
-    padding-inline: 12px;
   }
   .console {
     font-size: 0.8125rem;
@@ -1998,18 +1827,6 @@ video {
     inset 0 0 0 1px #ffffff30,
     0 3px 12px #0002;
 }
-.rings {
-  pointer-events: none;
-}
-.remote:has(.playing) .rings {
-  animation: pulse-rings 5s ease-in-out infinite alternate;
-}
-@keyframes pulse-rings {
-  to {
-    transform: scale(1.09);
-    opacity: 0.64;
-  }
-}
 #wave i:before {
   content: "";
   display: block;
@@ -2076,20 +1893,6 @@ details[open] p {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-intro] .hero-content > * {
-    animation: arrive 0.72s cubic-bezier(0.16, 0.9, 0.23, 1) backwards;
-  }
-  [data-intro] .hero-content p {
-    animation-delay: 0.1s;
-  }
-  [data-intro] .hero-actions {
-    animation-delay: 0.17s;
-  }
-  @keyframes arrive {
-    from {
-      transform: translateY(30px);
-    }
-  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
@@ -2198,5 +2001,23 @@ details[open] p {
   }
   #menu a::after {
     display: none;
+  }
+}
+
+.desktop-link {
+  display: none;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .desktop-link {
+    display: block;
+    font: inherit;
+    font-weight: 550;
+    color: var(--ink);
+    width: 100%;
+    padding: 12px;
+    margin-top: 16px;
+    background: var(--inset);
+    border: 1px solid var(--stroke);
+    border-radius: 12px;
   }
 }
