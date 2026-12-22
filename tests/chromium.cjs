@@ -18,7 +18,7 @@ for (let i = 44; i < tone.length; i += 2)
   tone.writeInt16LE(Math.round(4096 * Math.sin((i * Math.PI * 220) / 8000)), i);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
-  const dir = process.cwd(),
+  const dir = require("node:path").resolve(process.argv[2] || process.cwd()),
     ctx = await chromium.launchPersistentContext("", {
       channel: "chromium",
       headless: true,
@@ -71,6 +71,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     };
     await wait(850);
     await shot("start");
+    await require("./dashboard.cjs")({ ctx, w, music, popup, url });
+    await require("./toolbar-audio.cjs")({ ctx, w, music, url });
     await yt.goto("https://www.youtube.com/shorts/demo");
     await yt.setContent(
       '<title>Lisbon in 30 seconds - YouTube</title><div id="movie_player"><video autoplay loop src="/tone.wav"></video></div>',
@@ -145,7 +147,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     for (const width of [390, 1280]) {
       await landing.setViewportSize({ width, height: 800 });
       await landing.goto(
-        require("url").pathToFileURL(dir + "/docs/index.html").href,
+        require("url").pathToFileURL(require("node:path").resolve(__dirname, "../docs/index.html")).href,
       );
       assert(
         await landing.evaluate(

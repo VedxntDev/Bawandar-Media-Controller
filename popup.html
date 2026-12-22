@@ -8,6 +8,48 @@
 </head>
 <body>
   <main id="app" class="app">
+    <header class="dash-head">
+      <strong id="dash-title">Bawandar</strong>
+      <button id="customize" type="button" aria-label="Customize dashboard" title="Customize dashboard" aria-expanded="false" aria-controls="preferences">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">
+          <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+        </svg>
+      </button>
+    </header>
+    <section id="preferences" hidden aria-label="Dashboard settings">
+      <p>Choose what appears in your popup.</p>
+      <fieldset>
+        <legend>Player controls</legend>
+        <label>Previous &amp; next<input type="checkbox" name="skip" role="switch"></label>
+        <label>Seek bar<input type="checkbox" name="seek" role="switch"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Audio tools</legend>
+        <label><span>Tab Volume<small>Adjust the current tab from 0 to 600%</small></span><input type="checkbox" name="boost" role="switch"></label>
+        <label><span>Bass Boost<small>Enhance low frequencies</small></span><input type="checkbox" name="bass" role="switch"></label>
+        <label><span>Audio Mixer<small>Volume for each supported player</small></span><input type="checkbox" name="mixer" role="switch"></label>
+        <label><span>Volume Analyzer<small>Live level of the current tab</small></span><input type="checkbox" name="meter" role="switch"></label>
+        <label><span>Voice Clarity<small>Emphasize speech in the current tab</small></span><input type="checkbox" name="voice" role="switch"></label>
+      </fieldset>
+      <p>Audio tools start only when you use them. Removing a tool stops its processing.</p>
+      <button type="button" id="defaults">Restore defaults</button>
+    </section>
+    <section id="audio-tools" hidden aria-label="Tab audio">
+      <div class="tool-row"><span id="audio-source">Current tab</span><button id="stop-audio" hidden>Stop</button></div>
+      <div id="boost-row">
+        <div class="tool-row"><label for="boost">Tab volume</label><label class="gain-entry"><input type="number" inputmode="numeric" min="0" max="600" step="1" value="100" aria-label="Tab volume percent" id="boost-value">%</label><button id="reset-volume">Reset to 100%</button></div>
+        <input type="range" id="boost" min="0" max="600" step="1" value="100" aria-describedby="audio-note">
+        <div id="volume-marks" aria-hidden="true"><span>0%</span><span>100%</span><span>300%</span><span>600%</span></div>
+      </div>
+      <div id="tone-row" role="group" aria-label="Sound preset">
+        <button id="neutral" aria-pressed="true">Default</button>
+        <button id="voice" aria-pressed="false">Voice Clarity</button>
+        <button id="bass" aria-pressed="false">Bass Boost</button>
+      </div>
+      <div class="tool-row" id="meter-row"><button id="meter" aria-pressed="false">Analyze</button><meter id="level" min="-60" max="0" value="-60" aria-label="Audio level in dBFS"></meter><span id="reading">— dB</span></div>
+      <small id="audio-note">Processes tab audio locally. No recording.</small>
+    </section>
+    <div role="status" id="dash-error"></div>
     <section id="cards" class="cards" aria-label="Active media tabs"></section>
 
     <div id="empty" class="empty hidden">
@@ -28,6 +70,7 @@
   </main>
 
   <script src="adapters.js"></script>
+  <script src="dashboard.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

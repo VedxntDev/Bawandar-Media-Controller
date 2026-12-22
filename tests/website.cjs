@@ -18,7 +18,9 @@ async function checkChangelog(page, home) {
   await page.evaluate(() => document.fonts.ready);
   const releases = await q(".entries article").evaluateAll((nodes) => nodes.map((node) => node.id));
   assert.equal(releases[0], "dashboard-preview-3");
-  assert.equal(releases[1], "v" + require("../manifest.json").version);
+  // Check the published ZIP independently of the next extension build.
+  const stable = await q(".release-index a").filter({ hasText: "Stable" }).getAttribute("href");
+  assert.equal(stable, "#" + releases[1]);
   const [preview] = await Promise.all([page.waitForEvent("download"), q(".preview-download").click()]);
   assert.equal(preview.suggestedFilename(), "bawandar-dashboard-preview-3.zip");
   assert.equal(await preview.failure(), null);
@@ -84,7 +86,7 @@ async function checkChangelog(page, home) {
     await install.click();
     assert.equal(
       await q("#setup[open] [download]").getAttribute("href"),
-      "bawandar-" + require("../manifest.json").version + ".zip",
+      "bawandar-" + stable.slice(2) + ".zip",
     );
     await page.keyboard.press("Escape");
   }

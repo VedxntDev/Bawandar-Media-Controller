@@ -1013,3 +1013,85 @@ chrome.commands.onCommand.addListener((command) => {
 
 // A worker can wake independently of browser startup.
 recoverVolumes().catch(() => {});
+
+// Optional audio tools use one user-selected tab, never a background scan.
+const audioPage = chrome.runtime.getURL("audio.html");
+async function hasAudioPage() {
+  if (!chrome.runtime.getContexts) return false;
+  const contexts = await chrome.runtime.getContexts({
+    contextTypes: ["OFFSCREEN_DOCUMENT"],
+    documentUrls: [audioPage],
+  });
+  return contexts.length > 0;
+}
+
+// After a worker restart, check once for a surviving offscreen session.
+let audioTab;
+let openingAudio = false;
+async function startAudio({ tabId, origin, meter, voice, bass, volume = 100 }) {
+  if (openingAudio || (!meter && !voice && !bass && volume === 100))
+    return { error: "An audio request is already in progress." };
+  openingAudio = true;
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (!tab.active || !/^https?:/.test(tab.url) || new URL(tab.url).origin !== origin)
+      return { error: "Open Bawandar on the tab playing audio." };
+    if (!chrome.tabCapture?.getMediaStreamId)
+      return { error: "Tab audio permission missing. Reload or re-enable Bawandar in Extensions." };
+    if (!chrome.offscreen?.createDocument || !chrome.runtime.getContexts)
+      return { error: "This browser lacks background audio support. Try Chrome 116 or newer." };
+    const host = new URL(tab.url).hostname;
+    if (!(await hasAudioPage())) {
+      await chrome.offscreen.createDocument({
+        url: "audio.html",
+        reasons: ["USER_MEDIA"],
+        justification: "Process a selected tab locally for volume, bass, speech EQ and a live meter.",
+      });
+    }
+    const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
+    const result = await chrome.runtime.sendMessage({
+      target: "audio",
+      action: "start",
+      tabId,
+      host,
+      streamId,
+      bass,
+      volume,
+      meter,
+      voice,
+    });
+    audioTab = result?.tabId ?? null;
+    const current = await chrome.tabs.get(tabId).catch(() => null);
+    if (current?.url !== tab.url) {
+      await stopAudioTab(tabId);
+      return { error: "The tab changed. Reopen Bawandar on your media tab." };
+    }
+    return result;
+  } finally {
+    openingAudio = false;
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (sender.url === audioPage && msg?.type === "audioIdle" && !openingAudio) {
+    audioTab = null;
+    chrome.offscreen.closeDocument().catch(() => {});
+    return;
+  }
+  if (sender.url !== chrome.runtime.getURL("popup.html") || msg?.type !== "startAudio") return;
+  startAudio(msg).then(reply, (error) => reply({ error: error.message }));
+  return true;
+});
+async function stopAudioTab(tabId) {
+  if (audioTab !== undefined && audioTab !== tabId) return;
+  if (await hasAudioPage()) {
+    const result = await chrome.runtime
+      .sendMessage({ target: "audio", action: "stop", tabId })
+      .catch(() => null);
+    if (!openingAudio) audioTab = result?.tabId ?? null;
+  } else if (!openingAudio) audioTab = null;
+}
+chrome.tabs.onUpdated.addListener((id, change) => {
+  if (change.status === "loading") stopAudioTab(id);
+});
+chrome.tabs.onRemoved.addListener((id) => stopAudioTab(id));

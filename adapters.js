@@ -1280,6 +1280,16 @@ function omniSetTabVolume(mode, targetLevel, durationMs) {
     return fadeTo(saved, durationMs || 600, "up", () => { window.__omniSavedVolume = undefined; });
   }
 
+  if (mode === "mix") {
+    // A manual adjustment supersedes the pending automatic restore.
+    const ok = writeVolume(Number(targetLevel));
+    if (ok) {
+      stopActiveFade();
+      window.__omniSavedVolume = undefined;
+    }
+    return { ok };
+  }
+
   if (mode === "set") {
     stopActiveFade();
     const ok = writeVolume(Number(targetLevel));

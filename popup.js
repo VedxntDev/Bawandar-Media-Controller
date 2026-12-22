@@ -321,7 +321,7 @@ function createCardElement(item) {
       handleCardAction(tabId, btn.dataset.action);
       return;
     }
-    if (e.target.closest("button, .controls, .hover-actions, .progress-hit, .progress-wrap")) {
+    if (e.target.closest("button, .volume-row, .controls, .hover-actions, .progress-hit, .progress-wrap")) {
       return;
     }
     handleCardAction(tabId, "focus");
@@ -516,11 +516,14 @@ function renderAllCards() {
   }
 
   // Append/order cards in place
-  for (const id of orderedIds) {
+  for (const [index, id] of orderedIds.entries()) {
     const item = itemsById.get(id);
     patchCard(item);
     const el = cardsEl.querySelector(`.card[data-tab-id="${id}"]`);
-    if (el) cardsEl.appendChild(el);
+    if (el) {
+      dashboard.attach(el, item);
+      if (cardsEl.children[index] !== el) cardsEl.insertBefore(el, cardsEl.children[index]);
+    }
   }
 
   const count = orderedIds.length;

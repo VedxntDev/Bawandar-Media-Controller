@@ -15,7 +15,7 @@ All processing happens strictly inside your browser:
 - **`storage`**:
   - `chrome.storage.session`: Temporarily caches active media tab states, timestamps for smart cleanup, and ducked/paused tab IDs in memory during the current browser session. Automatically cleared when the browser closes.
   - `chrome.storage.local`: Saves your dashboard layout and optional automation preferences (Smooth Volume Ducking and its target level, Call Auto-Pause, YouTube Ad Guard, Background Autoplay Shield).
-- **`activeTab`, `tabCapture` and `offscreen`**: The preview declares these permissions at installation. When you adjust Tab Volume or start Volume Analyzer, Bass Boost or Voice Clarity, Bawandar processes the selected tab’s audio in a local browser document. It does not access your microphone, record, store or upload audio. The popup receives the source hostname, control state and a level reading. The meter stops when you close the popup. Gain and equalization continue until you stop them, disable them, reload or close the source tab.
+- **`activeTab`, `tabCapture` and `offscreen`**: Version 1.3.0 and Dashboard Preview 3 declare these permissions at installation. When you adjust Tab Volume or start Volume Analyzer, Bass Boost or Voice Clarity, Bawandar processes the selected tab’s audio in a local browser document. It does not access your microphone, record, store or upload audio. The popup receives the source hostname, control state and a level reading. The meter stops when you close the popup. Gain and equalization continue until you stop them, disable them, reload or close the source tab.
 - **`contextMenus`**: Adds quick right-click toggles to the extension's toolbar icon.
 
 ## 3. Third-Party Services & Network Requests

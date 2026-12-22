@@ -4,6 +4,19 @@
 
 Tame the audio storm. Instant, ultra-minimal Chromium extension (Manifest V3) for managing simultaneous **Spotify Web Player**, **YouTube**, **YouTube Music**, and **HTML5** media tabs in **Dia / Chrome / Arc / Brave**.
 
+## Next update · v1.3.0
+
+The dashboard and audio tools from Dashboard Preview 3 are now included in the main extension. The public stable ZIP remains v1.2.1 pending release. Run `python3 scripts/package.py` to create the store ZIP in the parent directory. Pass a new output filename to rebuild without overwriting a previous upload. See the [update packet](CHROME_WEB_STORE.md).
+
+Use the sliders icon at the top right. Each switch saves locally. **Done** returns to playback, and **Restore defaults** resets only the dashboard. You can hide Previous & next and the seek bar. Audio tools start hidden on new installs. When upgrading from the prior preview, Tab Volume follows the existing mixer preference and Bass Boost follows Voice Clarity until customized.
+
+- **Tab Volume** multiplies the selected tab’s output by 0–600%. Drag or enter a percentage and press Enter. Start low. Strong gain can distort audio. Peaks are softened, so 300% means 3× signal gain before peak control, not 3× perceived loudness. Reset to 100% leaves any selected EQ in place.
+- **Bass Boost** adds a low shelf (+8 dB below the 240 Hz transition). Choose one of Default, Voice Clarity or Bass Boost. Default removes EQ without changing gain. Volume and EQ stay active after closing the popup. **Stop** clears all tab processing.
+- **Audio Mixer** adds a 0–100% slider to each supported card. It changes the site's player volume. A manual adjustment during a fade replaces the pending restore. Some sites need a permission grant or do not expose a controllable player.
+- **Volume Analyzer** measures the selected tab's live RMS level in dBFS. It stops when the popup closes.
+- **Voice Clarity** uses a speech EQ, reducing low frequencies and emphasizing the speech range. It continues after closing the popup until you turn it off, remove it, reload or close that tab.
+- On Chrome 116+, approve the extension permissions at installation or reload. Open Bawandar from the toolbar on the media tab to change Tab Volume, select a preset or start the analyzer. These tools share one audio source. Check the displayed hostname and select **Stop** before switching sources. Chrome can display a capture indicator. All processing is local and no audio is saved.
+
 ## New in 1.2.1
 
 The most recently paused Spotify Web Player keeps a place in the popup for three hours in the same browser session. You can watch other videos without losing that card. If the browser unloads Spotify, press Play to open the tab and request playback once the player is ready. Spotify may require sign-in or lose its playback position after a reload. Closing the tab, leaving Spotify or dismissing the card removes it.
@@ -53,7 +66,7 @@ To make shortcuts work even when Dia/Chrome is unfocused:
 - **Smart auto-cleanup (no UI clutter):** Keep up to **4 paused cards** (one slot prioritizes the most recent paused Spotify tab, the rest follow recency) and auto-expire by media type — **3 hr** for Spotify/YouTube Music, **45 min** for YouTube/HTML5 videos, and **10 min** for YouTube Shorts. Any play/interaction renews the timer.
 
 ## Automatic Audio Controls (Right-Click Toolbar Icon)
-No extra buttons inside the popup — right-click the Bawandar icon to toggle:
+Right-click the Bawandar icon to toggle:
 - **Smooth Volume Ducking** *(ON)* — Fades Spotify/YouTube Music smoothly down when another video plays (`18%` for Shorts/clips, `10%` for longer videos), remembers your exact original volume, waits `1.5s` before fading back up so swiping/seeking never pumps volume, and auto-restores when the video pauses or closes.
 - **Call Auto-Pause** *(ON)* — Pauses music during audible Google Meet / Zoom / Teams / Discord calls and resumes when the call ends.
 - **YouTube Ad Guard** *(ON)* — Skips ducking during YouTube ads.
