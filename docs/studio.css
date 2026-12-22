@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Geist Pixel Square";
+  src: url(assets/geist-pixel-square.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   --cover: url(assets/midnight.svg);
   --landscape: url(assets/dawn.webp);
@@ -100,11 +106,18 @@ header.home-header {
   padding: 0 0 6svh;
 }
 .hero h1 {
-  font-size: min(7.8vw, 13.2svh, 9.2rem);
+  font-size: min(8.2vw, 13.5svh, 9.6rem);
   line-height: 1.02;
-  letter-spacing: -0.022em;
-  font-weight: 425;
+  letter-spacing: -0.05em;
+  font-weight: 490;
   margin: 0 0 0 -0.04em;
+}
+.hero h1 .muted,
+.ending h2 .muted {
+  font-family: "Geist Pixel Square", Geist, sans-serif;
+  font-weight: 400;
+  font-size: 0.94em;
+  letter-spacing: -0.032em;
 }
 .hero h1 span {
   display: block;
@@ -113,7 +126,7 @@ header.home-header {
   font-size: clamp(1rem, 1.39vw, 1.375rem);
   line-height: 1.52;
   width: min(39vw, 24em);
-  margin: clamp(15px, 2.3svh, 26px) 0 0;
+  margin: clamp(22px, 3.25svh, 38px) 0 0;
   text-wrap: balance;
 }
 [data-theme="dark"] .hero p {
@@ -305,7 +318,7 @@ header.home-header {
   }
   .hero p {
     width: min(83vw, 25em);
-    margin: 1.6svh auto 0;
+    margin: 2.3svh auto 0;
   }
   .hero-actions {
     justify-content: center;

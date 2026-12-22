@@ -8,7 +8,7 @@ The ASCII tornado is the only moving illustration above the fold. Keep the left 
 
 ## Type and colour
 
-Use Newsreader for page and section headings, Geist for copy, labels and controls. Set the headline on two lines with the second in a softer tone. Keep paragraphs short enough to scan beside the artwork.
+Use Geist for headings, copy, labels and controls. Set “One remote.” in Geist Pixel Square in the opening and closing headings. This echoes the ASCII artwork. Keep the opening headline on two lines with the second in a softer tone. Keep paragraphs short enough to scan beside the artwork.
 
 | Role | Dark | Light |
 | --- | --- | --- |

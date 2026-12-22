@@ -1,15 +1,4 @@
 @font-face {
-  font-family: Newsreader;
-  src: url(assets/newsreader.woff2) format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-h1,
-h2 {
-  font-family: Newsreader, Georgia, serif;
-  word-spacing: 0.015em;
-}
-@font-face {
   font-family: Geist;
   src: url(assets/geist.woff2) format("woff2");
   font-weight: 100 900;
@@ -136,8 +125,8 @@ svg {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.035em;
-  font-weight: 440;
+  letter-spacing: -0.05em;
+  font-weight: 500;
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -266,9 +255,9 @@ nav a:hover,
 }
 h1 {
   font-size: clamp(5rem, 7.56vw, 10rem);
-  font-weight: 425;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.024em;
+  letter-spacing: -0.055em;
   margin-left: -0.048em;
 }
 h1 .dot {
