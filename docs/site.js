@@ -27,15 +27,6 @@ function applyTheme(theme) {
   describe(themeButton, dark ? "Switch to light mode" : "Switch to dark mode");
 }
 applyTheme(root.dataset.theme);
-// Start loading the alternate print on intent so that the wipe reveals the artwork.
-function prepareTheme() {
-  if (!select(".hero")) return;
-  const print = new Image();
-  print.src = root.dataset.theme === "dark" ? "assets/sessions-day.webp" : "assets/sessions-night.webp";
-  return print;
-}
-themeButton.addEventListener("pointerenter", prepareTheme);
-themeButton.addEventListener("focus", prepareTheme);
 themeButton.onclick = () => {
   const theme = root.dataset.theme === "dark" ? "light" : "dark";
   const change = () => {
@@ -46,12 +37,7 @@ themeButton.onclick = () => {
   const rect = themeButton.getBoundingClientRect();
   root.style.setProperty("--sun-x", rect.x + rect.width / 2 + "px");
   root.style.setProperty("--sun-y", rect.y + rect.height / 2 + "px");
-  const print = prepareTheme();
-  document.startViewTransition(async () => {
-    change();
-    // A failed image request should never prevent a palette change.
-    await print?.decode().catch(() => {});
-  });
+  document.startViewTransition(change);
 };
 const menu = select("#menu");
 const menuToggle = select("#menu-toggle");

@@ -15,11 +15,6 @@ function createSessions(music, selectTrack, render, renderTime, inCall) {
   const audition = select("#audition");
   const stop = select(".sound-stop");
   const status = select("#sound-status");
-  const covers = [
-    "url(assets/storm.webp) 80% center",
-    "url(assets/sessions-night.webp) 12% center",
-    "url(assets/calm.webp) 90% center",
-  ];
   let current = -1;
   let enabled = false;
   let level = 0.74;
@@ -49,7 +44,7 @@ function createSessions(music, selectTrack, render, renderTime, inCall) {
     current = music.index;
     const [title, , duration] = music.tracks[current];
     select(".sample-title strong").textContent = title;
-    root.style.setProperty("--cover", covers[current]);
+    root.style.setProperty("--cover", "url(assets/" + music.tracks[current][3] + ".svg)");
     progress.max = duration;
     select("#duration").textContent = time(duration);
     drawSignal();

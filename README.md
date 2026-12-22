@@ -70,7 +70,7 @@ Run `node tests/retention.cjs` to check the media timeouts and paused card limit
 
 - The site starts in dark mode. The header toggles the palette, and the button on the artwork pauses motion. Both preferences stay in this browser. The site respects the system’s reduced motion setting.
 - Press Play to load an original sample. Try **Test fade** and **Test call** to hear the transitions, then change the fade preset, seek, solo a player or try the keyboard controls below. All the controls share simulated tabs. The page never reads real tabs or connects to streaming services.
-- Hover over the tornado or tap it for a gust. On HTTPS the wind and record highlights react to the audio through Web Audio. Opening the page from disk uses the native audio player and a timed beat instead.
+- Move the pointer to steer the ASCII tornado or tap it for a gust. Pausing the animation leaves a still frame in place. On HTTPS the wind and record highlights react to the audio through Web Audio. Opening the page from disk uses the native audio player and a timed beat instead.
 - Until the store listing is published, the install buttons open manual setup instructions and offer the verified v1.2.1 ZIP. On phones the setup dialog also offers a link to copy to a desktop.
 - At launch, set `STORE_URL` at the top of [docs/site.js](docs/site.js) to the Chrome Web Store listing URL. The homepage, privacy and changelog install buttons will link directly to the listing.
 - For each extension release, add a dated article and a matching index link at the top of [the changelog](docs/changelog.html). Move the Latest label and update the setup download on all three pages. Keep older article IDs stable so shared links keep working.

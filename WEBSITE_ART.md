@@ -1,6 +1,14 @@
 # Bawandar site artwork
 
-The original illustrations were made with the built-in ImageGen tool. The site serves WebP versions. The [night share card](docs/assets/share-sessions.png) is a 1200 × 630 rendering of the wordmark, headline and opening illustration.
+## Live ASCII artwork
+
+[wind.js](docs/wind.js) builds the tornado and the closing wave from a seeded particle field. The renderer projects the wind onto a grid and maps local brightness to ASCII characters. Volume from the sample player changes speed and light intensity. Reduced motion and the pause button leave the drawing visible. The [share card](docs/assets/share-wind.png) is a 1200 × 630 still of this canvas and the opening type.
+
+The demo covers are small vector drawings for [Midnight Signal](docs/assets/midnight.svg), [Side A](docs/assets/side-a.svg), [Quiet Weather](docs/assets/weather.svg) and [the video](docs/assets/city.svg).
+
+## Previous illustrations
+
+The earlier ImageGen prints and prompts are kept here for reference. The current site does not load them.
 
 ## [Storm](docs/assets/storm.webp)
 
@@ -30,7 +38,7 @@ The site uses [Geist](https://github.com/vercel/geist-font) under the [SIL Open 
 
 ## Bawandar Sessions
 
-The built-in ImageGen tool created both opening prints. The night print was the reference image for the day print. The website overlays the interactive wind, light and groove animations on the WebP assets. The prompts below are the final inputs.
+The built-in ImageGen tool created both opening prints. The night print was the reference image for the day print. The previous design overlaid wind, light and groove animations on the WebP assets. The prompts below are the final inputs.
 
 ### [Night](docs/assets/sessions-night.webp)
 

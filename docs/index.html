@@ -39,30 +39,27 @@
     <meta property="og:url" content="https://vedxntdev.github.io/Bawandar-Media-Controller/" />
     <meta
       property="og:image"
-      content="https://vedxntdev.github.io/Bawandar-Media-Controller/assets/share-sessions.png"
+      content="https://vedxntdev.github.io/Bawandar-Media-Controller/assets/share-wind.png"
     />
     <meta
       property="og:image:alt"
-      content="Bawandar. Every tab. One remote. Records, a cassette and headphones spin in a tornado."
+      content="Bawandar. Every tab. One remote. A tornado made of golden ASCII characters."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="style.css?v=7" />
     <link rel="preload" href="assets/instrument-italic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="studio.css" />
-    <script src="site.js?v=4" defer></script>
-    <script src="sessions.js" defer></script>
+    <link rel="stylesheet" href="studio.css?v=2" />
+    <script src="site.js?v=5" defer></script>
+    <script src="sessions.js?v=2" defer></script>
     <script src="home.js?v=3" defer></script>
-    <script src="wind.js?v=4" defer></script>
+    <script src="wind.js?v=5" defer></script>
     <script src="motion.js" defer></script>
   </head>
   <body id="top">
     <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <filter id="paper" color-interpolation-filters="sRGB">
-          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1.06 0 0 0  0 0 1.18 0 0  0 0 0 1 0" />
-        </filter>
         <symbol id="arrow" viewBox="0 0 24 24">
           <path
             d="M5 19 19 5M5 5h14v14"
@@ -171,7 +168,6 @@
     <main id="main">
       <section class="scene hero" aria-labelledby="hero-title">
         <div class="illustration" aria-hidden="true">
-          <div class="print"></div>
           <canvas id="wind"></canvas>
         </div>
         <div class="hero-content">
@@ -481,7 +477,7 @@
       </section>
       <section class="scene ending" id="install">
         <div class="illustration" aria-hidden="true">
-          <div class="print"></div>
+          <canvas id="wake"></canvas>
         </div>
         <div class="wrap">
           <h2>Quiet the <span class="script">storm.</span></h2>

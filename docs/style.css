@@ -12,14 +12,11 @@
   --orange: #8c661a;
   --body: clamp(1rem, 1.35vw, 1.25rem);
   --nav-height: clamp(76px, 6vw, 98px);
-  --calm: url(assets/calm.webp?v=2);
   --panel: #f0efe8;
   --inset: #eeede6;
   --halftone: #29271820;
   --ring: #18181624;
   --stage: #fbf8ef;
-  --print-filter: url(#paper);
-  --blend: multiply;
   --small: 0.9375rem;
   --heading: clamp(2.5rem, 4.9vw, 5.4rem);
   --gutter: max(5.4vw, (100vw - 1680px) / 2);
@@ -34,14 +31,11 @@
   --gray: #bcbcb9;
   --stroke: #303133;
   --orange: #cca452;
-  --calm: url(assets/calm-night.webp?v=2);
   --panel: #1b1c1e;
   --inset: #18191c;
   --halftone: #fff2;
   --ring: #d9b96f38;
   --stage: #0b0c0d;
-  --print-filter: none;
-  --blend: normal;
 }
 * {
   box-sizing: border-box;
@@ -239,7 +233,7 @@ nav a:hover,
   display: none;
 }
 
-/* Full-bleed print, with the ink kept clear of the type. */
+/* Full-width scenes behind the opening and closing sections. */
 .scene {
   isolation: isolate;
   position: relative;
@@ -251,13 +245,6 @@ nav a:hover,
   inset: 0;
   z-index: -1;
   pointer-events: none;
-}
-.print {
-  position: absolute;
-  inset: 0;
-  background: var(--calm) center bottom / 100% 100% no-repeat;
-  filter: var(--print-filter);
-  mix-blend-mode: var(--blend);
 }
 h1 {
   font-size: clamp(5rem, 7.56vw, 10rem);
@@ -594,13 +581,10 @@ h1 .dot {
   flex: none;
   box-shadow: 0 2px 6px #15151580;
   border-radius: 10px;
-  background: url(assets/storm.webp) 92% 50% / auto 100%;
+  background: var(--cover) center / cover;
 }
 .player:nth-of-type(2) .art {
-  background:
-    linear-gradient(15deg, #334c65, #abcfe1),
-    url(assets/calm.webp) 84% 50% / auto 100%;
-  background-blend-mode: color;
+  background: url(assets/city.svg) center / cover;
 }
 .art img {
   position: absolute;
@@ -1271,8 +1255,7 @@ video {
   .ending .illustration {
     position: relative;
     inset: auto;
-    width: 155%;
-    margin-left: -55%;
+    width: 100%;
     aspect-ratio: 2.25;
     margin-top: 12px;
     mask-image: linear-gradient(transparent, black 16%);
@@ -1335,9 +1318,7 @@ video {
     margin-bottom: 20px;
   }
   .ending .illustration {
-    width: 166%;
-    margin-left: -66%;
-    aspect-ratio: 3;
+    aspect-ratio: 2.2;
     margin-top: 22px;
   }
   footer .wrap {
@@ -1503,12 +1484,6 @@ video {
 }
 [data-theme="dark"] .duck .try {
   background: #111;
-}
-[data-theme="dark"] .ending {
-  background: #060709;
-}
-[data-theme="dark"] .ending .print {
-  mask-image: linear-gradient(to right, transparent, #000 60%), linear-gradient(transparent 65%, #000 85%);
 }
 @media (min-width: 961px) {
   .hero-actions .btn,
@@ -1918,8 +1893,7 @@ details[open] p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #motion,
-  #wind {
+  #motion {
     display: none;
   }
   :root {

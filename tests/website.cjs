@@ -191,8 +191,23 @@ async function verify(browser) {
   await page.evaluate(() => document.fonts.ready);
   const q = (selector) => page.locator(selector);
   assert.equal(await q("html").getAttribute("data-theme"), "dark");
+  const windMoved = () =>
+    q("#wind").evaluate(async (canvas) => {
+      const frame = () => canvas.toDataURL();
+      const initial = frame();
+      await new Promise((done) => setTimeout(done, 180));
+      return frame() !== initial;
+    });
   assert(await q("#motion").isHidden());
-  assert(await q("#wind").isHidden());
+  assert(await q("#wind").isVisible());
+  assert.equal(await windMoved(), false, "reduced motion keeps a still ASCII frame");
+  assert(
+    await q("#wind").evaluate((canvas) => {
+      const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      return pixels.some((value, index) => index % 4 === 3 && value > 150);
+    }),
+    "the still frame should contain visible glyphs",
+  );
   await q("#theme").click();
   await page.reload();
   assert.equal(await q("html").getAttribute("data-theme"), "light");
@@ -208,6 +223,7 @@ async function verify(browser) {
     );
   }
   for (const [width, height] of [
+    [375, 667],
     [390, 844],
     [768, 1024],
     [1024, 1366],
@@ -218,6 +234,16 @@ async function verify(browser) {
     await page.setViewportSize({ width, height });
     const bottom = await q(".hero").evaluate((e) => e.getBoundingClientRect().bottom);
     assert(Math.abs(bottom - height) < 12, "hero should fill the opening screen at " + width);
+    if (width <= 768 || height > width) {
+      assert(
+        await q("#wind").evaluate(
+          (canvas) =>
+            canvas.getBoundingClientRect().bottom <=
+            document.querySelector("#hero-title").getBoundingClientRect().top + 1,
+        ),
+        "the mobile tornado should clear the headline",
+      );
+    }
   }
   await checkChangelog(page, url);
   await checkSessions(page);
@@ -282,13 +308,6 @@ async function verify(browser) {
   await page.goto(url);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await q("#motion").waitFor();
-  const windMoved = () =>
-    q("#wind").evaluate(async (canvas) => {
-      const frame = () => canvas.toDataURL();
-      const initial = frame();
-      await new Promise((done) => setTimeout(done, 180));
-      return frame() !== initial;
-    });
   await page.waitForFunction(() => document.querySelector("#wind").width > 400);
   assert(await windMoved(), "the wind should be animated");
   await q("#motion").click();
@@ -346,7 +365,8 @@ async function verify(browser) {
   await page.mouse.move(10, 10);
   await page.waitForFunction(() => !document.querySelector(".services").classList.contains("holding"));
   await page.emulateMedia({ reducedMotion: "reduce" });
-  assert(await q("#wind").isHidden());
+  assert(await q("#wind").isVisible());
+  assert.equal(await windMoved(), false, "reduced motion keeps a still ASCII frame");
   await page.waitForFunction(() => !document.querySelector(".services").classList.contains("running"));
   assert(await q(".services ul[aria-hidden]").isHidden());
   assert.deepEqual(errors, []);

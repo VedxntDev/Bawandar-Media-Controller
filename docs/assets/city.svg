@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90">
+  <defs><pattern id="windows" width="5" height="7" patternUnits="userSpaceOnUse"><rect width="5" height="7" fill="#1c2932"/><rect width="2" height="4" fill="#bac7d3"/></pattern></defs>
+  <rect width="90" height="90" fill="#a0b6d4"/>
+  <circle cx="57" cy="28" r="17" fill="#fee4a5"/>
+  <path d="M0 27 22 17v18l16-7v18l26 9V40l26-8v58H0Z" fill="#354457"/>
+  <path d="M0 40 28 33v25l14-6v10l25-6 23 7V90H0Z" fill="url(#windows)"/>
+</svg>
