@@ -385,6 +385,58 @@
               <div class="arm"><div class="needle"></div></div>
             </div>
           </article>
+
+          <article class="panel shorts" aria-labelledby="shorts-title">
+            <div class="shorts-copy">
+              <span class="preview-label">Auto-pause for Shorts</span>
+              <h3 id="shorts-title">Shorts take the stage.</h3>
+              <p>
+                Open a YouTube Short and Spotify pauses automatically so two tracks never clash. Close or leave
+                the Short, and your music resumes after 1.5 seconds.
+              </p>
+              <div class="shorts-actions">
+                <button class="try" id="short-toggle" aria-pressed="false">
+                  <svg aria-hidden="true"><use href="#play" /></svg><span>Play Short</span>
+                </button>
+                <button class="swipe-btn" id="short-swipe" type="button" hidden>
+                  Swipe next Short
+                </button>
+              </div>
+              <div class="shorts-status" role="status">Spotify playing · No Short active</div>
+            </div>
+            <div class="shorts-stage" aria-hidden="true">
+              <div class="reel-card">
+                <div class="reel-top">
+                  <span class="reel-badge">Shorts</span>
+                  <div class="reel-bars"><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div class="reel-center">
+                  <div class="reel-ring"></div>
+                  <svg class="reel-play" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.5v13l10-6.5-10-6.5Z" />
+                  </svg>
+                </div>
+                <div class="reel-meta">
+                  <strong id="reel-title">Lisbon in 30 seconds</strong>
+                  <span>YouTube Shorts</span>
+                </div>
+                <div class="reel-progress"><i></i></div>
+              </div>
+              <div class="handoff-arc">
+                <i></i>
+              </div>
+              <div class="spotify-dock">
+                <div class="dock-disc">
+                  <img src="assets/spotify-icon.svg" alt="" width="20" height="20" />
+                </div>
+                <div class="dock-info">
+                  <strong id="dock-track">Midnight City</strong>
+                  <span id="dock-state">Playing</span>
+                </div>
+                <div class="dock-eq"><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
 
