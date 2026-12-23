@@ -139,12 +139,26 @@ async function checkSessions(page) {
   await q('[data-tone="default"]').click();
   await q("#audition").click();
   await isPlaying();
+  assert.equal(await q(".woofer .light-ring").count(), 2);
+  const checkRings = async (lit) => {
+    await page.waitForFunction((lit) => {
+      const rings = document.querySelectorAll(".light-ring");
+      return [...rings].every((ring) => Number(getComputedStyle(ring).opacity) === Number(lit));
+    }, lit);
+  };
+  await checkRings(true);
+  assert.equal(await q(".light-ring").first().evaluate((ring) => getComputedStyle(ring).animationName), "none");
+  await q("#demo-gain").fill("0");
+  await checkRings(false);
+  await q("#gain-reset").click();
+  await checkRings(true);
   await q("#track-next").click();
   assert.equal(await q("#dock-track").textContent(), "Side A");
   await q("#track-prev").click();
   assert.equal(await q("#dock-track").textContent(), "Midnight Signal");
   await q(".reel-hit").click();
   assert(await paused());
+  await checkRings(false);
   assert.equal(await q("#dock-state").textContent(), "Paused for Shorts");
   assert.equal(await q("#compact-state").textContent(), "Spotify paused");
   await q("#short-swipe").click();
@@ -218,6 +232,7 @@ async function checkSessions(page) {
   await isPlaying();
   await q("#audition").click();
   assert(await paused());
+  await checkRings(false);
 
   if ((await q("header [data-install]").getAttribute("aria-haspopup")) === "dialog") {
     await page.evaluate(() =>

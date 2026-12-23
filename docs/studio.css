@@ -819,6 +819,41 @@ header.home-header {
   transform: scale(calc(1 + var(--beat, 0) * .19));
   transition: transform 110ms ease-out;
 }
+/* A narrow diffuser set into the outer rim, with light spilling onto the cone. */
+.light-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .28s ease-out;
+  animation: spin 12s linear infinite paused;
+}
+.woofer:last-child .light-ring { scale: -1 1; }
+.stereo.lit .light-ring {
+  opacity: 1;
+  animation-play-state: running;
+}
+.light-ring::before,
+.light-ring::after {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  border-radius: inherit;
+  background: conic-gradient(
+    from -25deg, #49faff, #408aff 13%, #8755ff 26%, #fe48cb 42%,
+    #ff5661 54%, #ffc557 65%, #4cffae 80%, #49faff
+  );
+}
+.light-ring::before {
+  mask-image: radial-gradient(closest-side, transparent 53%, #0004 68%, #000 78%, #0005 86%, transparent);
+  opacity: calc(.28 + var(--pulse, .4) * .66);
+  transition: opacity 115ms ease-out;
+}
+.light-ring::after {
+  mask-image: radial-gradient(closest-side, transparent 75%, black 76.5% 79%, transparent 80.5%);
+  filter: brightness(1.35);
+}
 .receiver {
   width: 100%;
   display: grid;

@@ -28,8 +28,24 @@ function createSessions(music, render, renderTime, interrupted) {
   let savedMix = null;
   let frequencies;
   let visible = false;
+  let playing = false;
+
+  function updateLights() {
+    const lit = visible && playing && enabled && !audio.muted && level > 0 && slider.valueAsNumber > 0;
+    stereo.classList.toggle("lit", lit);
+    if (!lit) stereo.style.removeProperty("--pulse");
+  }
+  for (const event of ["playing", "waiting", "pause", "emptied", "ended", "error"]) {
+    audio.addEventListener(event, () => {
+      playing = event === "playing";
+      updateLights();
+    });
+  }
+  audio.addEventListener("volumechange", updateLights);
+
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    updateLights();
     if (visible) {
       drawStereo();
       previewBeat();
@@ -52,7 +68,7 @@ function createSessions(music, render, renderTime, interrupted) {
   function drawStereo(live = false) {
     const percent = slider.valueAsNumber;
     const moving = music.playing && canAnimate();
-    const measured = live && moving && analyser && !audio.paused;
+    const measured = live && moving && percent > 0 && analyser && !audio.paused;
     if (measured) analyser.getByteFrequencyData(frequencies);
     let low = 0;
     bars.forEach((bar, i) => {
@@ -73,6 +89,7 @@ function createSessions(music, render, renderTime, interrupted) {
   }
   function adjustSample() {
     const percent = slider.valueAsNumber;
+    updateLights();
     select(".gain-head output").value = percent + "%";
     dial.value = percent;
     stereo.style.setProperty("--rotation", (percent * 0.45 - 135) + "deg");
@@ -151,6 +168,12 @@ function createSessions(music, render, renderTime, interrupted) {
   function readMeter() {
     if (visible && canAnimate()) drawStereo(true);
     const db = Math.max(-60, Math.round(20 * Math.log10(rms())));
+    if (stereo.classList.contains("lit") && canAnimate()) {
+      // Compensate for boost so the glow still follows transients at 600%.
+      const boost = 20 * Math.log10(Math.max(1, slider.valueAsNumber / 100));
+      const pulse = Math.min(1, Math.max(0, (db - boost + 54) / 24));
+      stereo.style.setProperty("--pulse", pulse.toFixed(3));
+    }
     meter.style.setProperty("--db", ((db + 60) / 60) * 100 + "%");
     readout.textContent = db <= -60 ? "≤−60 dB" : db + " dB";
   }
@@ -167,6 +190,7 @@ function createSessions(music, render, renderTime, interrupted) {
   let timeout;
   function volume(percent) {
     level = percent / 100;
+    updateLights();
     drawStereo();
     if (!gain) {
       audio.volume = level;
