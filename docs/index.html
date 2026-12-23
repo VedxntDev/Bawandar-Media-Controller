@@ -49,11 +49,11 @@
     <link rel="icon" href="icon.png" />
     <link rel="preload" href="assets/geist-pixel-square.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=12" />
-    <link rel="stylesheet" href="studio.css?v=8" />
+    <link rel="stylesheet" href="style.css?v=13" />
+    <link rel="stylesheet" href="studio.css?v=9" />
     <script src="site.js?v=8" defer></script>
     <script src="sessions.js?v=5" defer></script>
-    <script src="home.js?v=6" defer></script>
+    <script src="home.js?v=7" defer></script>
     <script src="wind.js?v=6" defer></script>
     <script src="motion.js?v=2" defer></script>
   </head>
@@ -365,90 +365,87 @@
             <div class="call-state" role="status"></div>
           </article>
 
-          <article class="panel playlist">
-            <div class="playlist-copy">
-              <h3>Come back to Spotify.</h3>
-              <p>
-                Your last paused Spotify tab keeps its spot for three hours. Leave the tab open and resume
-                when you’re ready.
-              </p>
-              <button class="try" id="record-toggle">
-                <svg aria-hidden="true"><use href="#pause" /></svg><span>Pause Spotify</span>
-              </button>
-              <a class="release-note" href="changelog.html#v1.2.1"
-                >What changed <svg aria-hidden="true"><use href="#arrow" /></svg
-              ></a>
-            </div>
-            <div class="deck">
-              <button class="vinyl-toggle" aria-label="Pause Spotify record"></button>
-              <div class="disc" aria-hidden="true">
-                <div class="grooves"></div>
-                <div class="label">
-                  <svg viewBox="0 0 200 200">
-                    <defs><path id="rim" d="M100,100m-79,0a79,79 0 1,1 158,0a79,79 0 1,1 -158,0" /></defs>
-                    <text>
-                      <textPath href="#rim" textLength="495">
-                        BAWANDAR ✦ STEREO ✦ BAWANDAR ✦ STEREO ✦
-                      </textPath>
-                    </text>
-                  </svg>
-                  <img src="icon.png" alt="" width="42" height="42" />
-                  <b>33 ⅓</b>
+          <div class="shorts" id="shorts" role="group" aria-label="Try automatic pause and resume">
+            <article class="panel short-player" aria-labelledby="shorts-title">
+              <div class="player-copy">
+                <h3 id="shorts-title">Watch a Short</h3>
+                <p>Play a YouTube Short to pause Spotify. Swipe up or pick another scene.</p>
+              </div>
+              <div class="player-stage">
+                <div class="reel-stack">
+                  <button class="side-reel" data-direction="-1" aria-label="Play previous Short"></button>
+                  <button class="side-reel" data-direction="1" aria-label="Play next Short"></button>
+                  <div class="reel-card">
+                    <div class="scenery" aria-hidden="true">
+                      <div class="horizon"></div>
+                      <div class="foreground"></div>
+                    </div>
+                    <button class="reel-hit" aria-label="Play Short" aria-describedby="reel-title">
+                      <svg class="reel-play" aria-hidden="true"><use href="#play" /></svg>
+                    </button>
+                    <div class="reel-progress" aria-hidden="true"><i></i></div>
+                  </div>
                 </div>
               </div>
-              <div class="arm"><div class="needle"></div></div>
-            </div>
-          </article>
-
-          <article class="panel shorts" aria-labelledby="shorts-title">
-            <div class="shorts-copy">
-              <h3 id="shorts-title">Shorts pause Spotify.</h3>
-              <p>Tap the Short to pause Spotify. Swipe up for the next scene, or stop to bring music back after 1.5 seconds.</p>
-              <div class="shorts-actions">
-                <button class="try" id="short-toggle" aria-pressed="false">
-                  <svg aria-hidden="true"><use href="#play" /></svg><span>Play Short</span>
-                </button>
-                <button class="swipe-btn" id="short-swipe" type="button" hidden>
-                  Next Short
-                </button>
-              </div>
-              <div class="shorts-status" role="status">Spotify playing · No Short active</div>
-            </div>
-            <div class="shorts-stage">
-              <div class="reel-card">
-                <div class="scenery" aria-hidden="true">
-                  <div class="horizon"></div>
-                  <div class="foreground"></div>
-                </div>
-                <button class="reel-hit" aria-label="Play Short" aria-describedby="reel-title"></button>
-                <div class="reel-top">
-                  <span class="reel-badge">Shorts</span>
-                  <div class="reel-bars"><i></i><i></i><i></i><i></i></div>
-                </div>
-                <div class="reel-center" aria-hidden="true">
-                  <svg class="reel-play"><use href="#play" /></svg>
-                </div>
-                <div class="reel-meta">
+              <div class="playback-bar">
+                <span class="service-icon" aria-hidden="true"></span>
+                <div class="playback-meta">
                   <strong id="reel-title">Lisbon at sunset</strong>
-                  <span>YouTube Shorts</span>
+                  <span id="reel-state">YouTube Shorts</span>
+                  <span id="compact-state" aria-hidden="true"></span>
                 </div>
-                <div class="reel-progress"><i></i></div>
-              </div>
-              <div class="handoff-arc" aria-hidden="true">
-                <i></i>
-              </div>
-              <div class="spotify-dock" aria-hidden="true">
-                <div class="dock-disc">
-                  <img src="assets/spotify-icon.svg" alt="" width="20" height="20" />
+                <div class="playback-actions">
+                  <button id="short-prev" aria-label="Previous Short"><svg aria-hidden="true"><use href="#skip" /></svg></button>
+                  <button id="short-toggle" class="playback-toggle">
+                    <svg aria-hidden="true"><use href="#play" /></svg><span>Play Short</span>
+                  </button>
+                  <button id="short-swipe" aria-label="Next Short"><svg aria-hidden="true"><use href="#skip" /></svg></button>
                 </div>
-                <div class="dock-info">
+              </div>
+            </article>
+
+            <article class="panel playlist" aria-labelledby="music-title">
+              <div class="player-copy">
+                <h3 id="music-title">Back to your music</h3>
+                <p>Stop the Short and Spotify resumes after 1.5 seconds. Your open tab <a href="changelog.html#v1.2.1">keeps its place for three hours</a>.</p>
+              </div>
+              <div class="player-stage">
+                <div class="deck">
+                  <button class="vinyl-toggle" aria-label="Pause Spotify record"></button>
+                  <div class="disc" aria-hidden="true">
+                    <div class="grooves"></div>
+                    <div class="label">
+                      <svg viewBox="0 0 200 200">
+                        <defs><path id="rim" d="M100,100m-79,0a79,79 0 1,1 158,0a79,79 0 1,1 -158,0" /></defs>
+                        <text>
+                          <textPath href="#rim" textLength="495">
+                            BAWANDAR ✦ STEREO ✦ BAWANDAR ✦ STEREO ✦
+                          </textPath>
+                        </text>
+                      </svg>
+                      <img src="icon.png" alt="" width="42" height="42" />
+                      <b>33 ⅓</b>
+                    </div>
+                  </div>
+                  <div class="arm"><div class="needle"></div></div>
+                </div>
+              </div>
+              <div class="playback-bar">
+                <span class="service-icon" aria-hidden="true"></span>
+                <div class="playback-meta">
                   <strong id="dock-track">Midnight Signal</strong>
-                  <span id="dock-state">Playing</span>
+                  <span id="dock-state" role="status">Spotify playing</span>
                 </div>
-                <div class="dock-eq"><i></i><i></i><i></i><i></i></div>
+                <div class="playback-actions">
+                  <button id="track-prev" aria-label="Previous song"><svg aria-hidden="true"><use href="#skip" /></svg></button>
+                  <button class="playback-toggle" id="record-toggle">
+                    <svg aria-hidden="true"><use href="#pause" /></svg><span>Pause Spotify</span>
+                  </button>
+                  <button id="track-next" aria-label="Next song"><svg aria-hidden="true"><use href="#skip" /></svg></button>
+                </div>
               </div>
-            </div>
-          </article>
+            </article>
+          </div>
         </div>
       </section>
 

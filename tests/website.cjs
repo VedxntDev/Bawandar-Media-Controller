@@ -139,11 +139,19 @@ async function checkSessions(page) {
   await q('[data-tone="default"]').click();
   await q("#audition").click();
   await isPlaying();
+  await q("#track-next").click();
+  assert.equal(await q("#dock-track").textContent(), "Side A");
+  await q("#track-prev").click();
+  assert.equal(await q("#dock-track").textContent(), "Midnight Signal");
   await q(".reel-hit").click();
   assert(await paused());
+  assert.equal(await q("#dock-state").textContent(), "Paused for Shorts");
+  assert.equal(await q("#compact-state").textContent(), "Spotify paused");
   await q("#short-swipe").click();
   assert.equal(await q("#reel-title").textContent(), "Kyoto after dark");
   assert(await paused());
+  await q("#short-prev").click();
+  assert.equal(await q("#reel-title").textContent(), "Lisbon at sunset");
   await q("#short-toggle").click();
   assert.equal(await q(".shorts.resuming").count(), 1);
   await isPlaying();
@@ -275,6 +283,16 @@ async function verify(browser) {
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       "overflow at " + width,
     );
+    const [left, right] = await q(".shorts .playback-bar").evaluateAll((bars) =>
+      bars.map((bar) => {
+        const { top, width, left } = bar.getBoundingClientRect();
+        return { top, width, left, clipped: bar.scrollWidth > bar.clientWidth };
+      }),
+    );
+    assert(!left.clipped && !right.clipped, "player controls overflow at " + width);
+    assert(Math.abs(left.width - right.width) < 1);
+    if (width > 760) assert(Math.abs(left.top - right.top) < 1);
+    else assert(right.top > left.top && right.left === left.left);
   }
   for (const [width, height] of [
     [375, 667],

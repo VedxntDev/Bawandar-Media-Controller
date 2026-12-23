@@ -218,27 +218,33 @@ function render() {
   }
   const shortsPanel = select(".shorts");
   shortsPanel.classList.toggle("on-short", onShort);
-  shortsPanel.classList.toggle("music-paused", !music.playing);
   shortsPanel.classList.toggle("resuming", Boolean(shortResumeTimer && resumeMusic && !onCall));
   setIcon(shortButton, onShort);
   setIcon(select(".reel-play"), onShort);
   const action = onShort ? "Stop Short" : "Play Short";
   select("span", shortButton).textContent = action;
   reel.setAttribute("aria-label", action);
-  shortButton.setAttribute("aria-pressed", String(onShort));
-  shortSwipe.hidden = !onShort;
+  select("#reel-state").textContent = onShort ? "Short playing" : "YouTube Shorts";
+  for (const side of all(".side-reel")) {
+    const index = (shortIndex + Number(side.dataset.direction) + shortReels.length) % shortReels.length;
+    side.dataset.scene = shortReels[index][1];
+    side.setAttribute("aria-label", "Play " + shortReels[index][0]);
+  }
   const [title, scene] = shortReels[shortIndex];
   select("#reel-title").textContent = title;
-  shortsPanel.dataset.scene = scene;
+  select(".reel-card").dataset.scene = scene;
   select("#dock-track").textContent = music.tracks[music.index][0];
-  select("#dock-state").textContent = music.playing ? "Playing" : onCall ? "Paused for call"
-    : onShort && resumeMusic ? "Paused for Short" : shortResumeTimer ? "Resuming…" : "Paused";
-  select(".shorts-status").textContent = music.playing
-    ? (onShort ? "Spotify playing by request" : "Spotify playing")
-    : onCall ? "Spotify paused during the call"
-    : !resumeMusic ? "Spotify stays paused"
-    : onShort ? "Spotify paused while you watch"
-    : "Spotify resumes in 1.5 seconds…";
+  const playback = music.playing ? "Spotify playing"
+    : onCall ? "Paused for call"
+    : !resumeMusic ? "Spotify paused"
+    : onShort ? "Paused for Shorts"
+    : "Resuming in 1.5s…";
+  const status = select("#dock-state");
+  if (status.textContent !== playback) status.textContent = playback;
+  // In the stacked layout the other player can be below the viewport.
+  select("#compact-state").textContent = onShort && !music.playing
+    ? "Spotify paused"
+    : shortResumeTimer && !onCall ? playback : "";
   if (clip.playing) {
     clearTimeout(restoreTimer);
     restoreTimer = null;
@@ -333,6 +339,8 @@ const recordButton = select("#record-toggle");
 recordButton.onclick = () => toggleTab(music);
 clipButton.onclick = () => toggleTab(clip);
 select(".vinyl-toggle").onclick = recordButton.onclick;
+select("#track-prev").onclick = () => selectTrack(music, -1);
+select("#track-next").onclick = () => selectTrack(music, 1);
 callButton.onclick = () => {
   onCall = !onCall;
   if (onCall) interruptMusic();
@@ -371,25 +379,30 @@ reel.onpointerup = (event) => {
   swiped = touchStart - event.clientY > 32;
   touchStart = null;
   if (!swiped) return;
-  if (!onShort) shortButton.click();
-  shortSwipe.click();
+  changeShort(1, true);
 };
-shortSwipe.onclick = () => {
-  shortIndex = (shortIndex + 1) % shortReels.length;
-  render();
+shortSwipe.onclick = () => changeShort(1);
+select("#short-prev").onclick = () => changeShort(-1);
+for (const side of all(".side-reel")) {
+  side.onclick = () => changeShort(Number(side.dataset.direction));
+}
+function changeShort(step, swipe = false) {
+  shortIndex = (shortIndex + step + shortReels.length) % shortReels.length;
+  if (!onShort) shortButton.click();
+  else render();
   if (canAnimate()) {
     for (const animation of select(".reel-card").getAnimations({ subtree: true })) {
       if (["travel", "reel-seek"].includes(animation.animationName)) animation.currentTime = 0;
     }
     select(".scenery").animate(
       [
-        { opacity: 0.4, transform: "translateY(50%)" },
+        { opacity: 0.4, transform: swipe ? "translateY(50%)" : "translateX(" + step * 35 + "%)" },
         { opacity: 1, transform: "translateY(0)" },
       ],
       { id: "entrance", duration: 280, easing: "ease-out" },
     );
   }
-};
+}
 batch.onclick = () => {
   cancelResume();
   const playing = tabs.filter((tab) => tab.playing);
