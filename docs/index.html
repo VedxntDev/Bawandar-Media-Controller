@@ -50,10 +50,10 @@
     <link rel="preload" href="assets/geist-pixel-square.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css?v=12" />
-    <link rel="stylesheet" href="studio.css?v=7" />
+    <link rel="stylesheet" href="studio.css?v=8" />
     <script src="site.js?v=8" defer></script>
-    <script src="sessions.js?v=4" defer></script>
-    <script src="home.js?v=5" defer></script>
+    <script src="sessions.js?v=5" defer></script>
+    <script src="home.js?v=6" defer></script>
     <script src="wind.js?v=6" defer></script>
     <script src="motion.js?v=2" defer></script>
   </head>
@@ -228,14 +228,23 @@
         </div>
         <article class="panel sound-lab" aria-labelledby="sound-title">
           <div>
-            <span class="preview-label">Dashboard Preview 3</span>
             <h3 id="sound-title">When 100% is too quiet</h3>
-            <p>
-              Turn up a quiet lecture without changing your system volume. Try Voice Clarity for speech or
-              Bass Boost for music.
-            </p>
+            <p>Drag the dial to boost one tab up to 600%. Try a preset, then compare it with the original.</p>
+            <div class="stereo">
+              <div class="woofer" aria-hidden="true"></div>
+              <div class="receiver">
+                <div class="display" aria-hidden="true">
+                  <div class="spectrum"></div>
+                  <span id="stereo-mode"></span>
+                </div>
+                <div class="dial">
+                  <input type="range" aria-label="Stereo volume dial" min="0" max="600" value="100" />
+                </div>
+              </div>
+              <div class="woofer" aria-hidden="true"></div>
+            </div>
             <a class="preview-link" href="changelog.html#dashboard-preview-3"
-              >What’s new &amp; how to install <svg aria-hidden="true"><use href="#arrow" /></svg
+              >Get Dashboard Preview 3 <svg aria-hidden="true"><use href="#arrow" /></svg
             ></a>
           </div>
           <div class="sound-board" role="group" aria-label="Sample audio controls">
@@ -259,6 +268,10 @@
               <button aria-pressed="false" data-tone="voice">Voice Clarity</button>
               <button aria-pressed="false" data-tone="bass">Bass Boost</button>
             </div>
+            <div class="compare-row">
+              <span id="tone-description" role="status"></span>
+              <button id="compare" aria-pressed="false" disabled>Try original</button>
+            </div>
             <div class="sample-meter">
               <span>Output</span>
               <div aria-hidden="true"></div>
@@ -270,7 +283,7 @@
         <div class="bento">
           <article class="panel remote">
             <h3>All your players in one place</h3>
-            <p>Skip a song, scrub through a video or pause all your tabs at once.</p>
+            <p>Play both tabs, then press Solo to keep just one playing. Choose Resume all to bring the other back.</p>
             <div class="console-stage">
               <canvas class="rings" aria-hidden="true"></canvas>
               <div class="console" aria-label="Interactive preview" role="group">
@@ -309,7 +322,7 @@
             <h3>Choose how far music fades</h3>
             <p>Play a clip and choose how low your music goes. Stop the clip to bring it back.</p>
             <div class="volume">
-              <div class="meter"><span>Music volume</span><output id="level">74%</output></div>
+              <div class="meter"><span id="fade-state">Music volume</span><output id="level">74%</output></div>
               <div id="wave" aria-hidden="true"></div>
             </div>
             <div class="fade-actions">
@@ -366,8 +379,9 @@
                 >What changed <svg aria-hidden="true"><use href="#arrow" /></svg
               ></a>
             </div>
-            <div class="deck" aria-hidden="true">
-              <div class="disc">
+            <div class="deck">
+              <button class="vinyl-toggle" aria-label="Pause Spotify record"></button>
+              <div class="disc" aria-hidden="true">
                 <div class="grooves"></div>
                 <div class="label">
                   <svg viewBox="0 0 200 200">
@@ -388,49 +402,47 @@
 
           <article class="panel shorts" aria-labelledby="shorts-title">
             <div class="shorts-copy">
-              <span class="preview-label">Auto-pause for Shorts</span>
-              <h3 id="shorts-title">Shorts take the stage.</h3>
-              <p>
-                Open a YouTube Short and Spotify pauses automatically so two tracks never clash. Close or leave
-                the Short, and your music resumes after 1.5 seconds.
-              </p>
+              <h3 id="shorts-title">Shorts pause Spotify.</h3>
+              <p>Tap the Short to pause Spotify. Swipe up for the next scene, or stop to bring music back after 1.5 seconds.</p>
               <div class="shorts-actions">
                 <button class="try" id="short-toggle" aria-pressed="false">
                   <svg aria-hidden="true"><use href="#play" /></svg><span>Play Short</span>
                 </button>
                 <button class="swipe-btn" id="short-swipe" type="button" hidden>
-                  Swipe next Short
+                  Next Short
                 </button>
               </div>
               <div class="shorts-status" role="status">Spotify playing · No Short active</div>
             </div>
-            <div class="shorts-stage" aria-hidden="true">
+            <div class="shorts-stage">
               <div class="reel-card">
+                <div class="scenery" aria-hidden="true">
+                  <div class="horizon"></div>
+                  <div class="foreground"></div>
+                </div>
+                <button class="reel-hit" aria-label="Play Short" aria-describedby="reel-title"></button>
                 <div class="reel-top">
                   <span class="reel-badge">Shorts</span>
                   <div class="reel-bars"><i></i><i></i><i></i><i></i></div>
                 </div>
-                <div class="reel-center">
-                  <div class="reel-ring"></div>
-                  <svg class="reel-play" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M8 5.5v13l10-6.5-10-6.5Z" />
-                  </svg>
+                <div class="reel-center" aria-hidden="true">
+                  <svg class="reel-play"><use href="#play" /></svg>
                 </div>
                 <div class="reel-meta">
-                  <strong id="reel-title">Lisbon in 30 seconds</strong>
+                  <strong id="reel-title">Lisbon at sunset</strong>
                   <span>YouTube Shorts</span>
                 </div>
                 <div class="reel-progress"><i></i></div>
               </div>
-              <div class="handoff-arc">
+              <div class="handoff-arc" aria-hidden="true">
                 <i></i>
               </div>
-              <div class="spotify-dock">
+              <div class="spotify-dock" aria-hidden="true">
                 <div class="dock-disc">
                   <img src="assets/spotify-icon.svg" alt="" width="20" height="20" />
                 </div>
                 <div class="dock-info">
-                  <strong id="dock-track">Midnight City</strong>
+                  <strong id="dock-track">Midnight Signal</strong>
                   <span id="dock-state">Playing</span>
                 </div>
                 <div class="dock-eq"><i></i><i></i><i></i><i></i></div>

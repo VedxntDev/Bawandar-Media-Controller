@@ -125,15 +125,19 @@ const clipButton = select("#clip");
 const callButton = select("#call");
 const shortButton = select("#short-toggle");
 const shortSwipe = select("#short-swipe");
-const shortReels = ["Lisbon in 30 seconds", "Tokyo alley ramen at 2am", "3-second CSS trick"];
+const reel = select(".reel-hit");
+const shortReels = [
+  ["Lisbon at sunset", "lisbon"],
+  ["Kyoto after dark", "kyoto"],
+  ["Alpine morning", "alps"],
+];
 let shortIndex = 0;
 let onShort = false;
-let pausedForShort = false;
+let resumeMusic = false;
 let shortResumeTimer;
 const level = select("#level");
 const wave = select("#wave");
 let onCall = false;
-let pausedForCall = false;
 let pausedTogether = [];
 let restoreTimer;
 let ducking = false;
@@ -141,7 +145,7 @@ let lastPlayed = music;
 const duckLevel = select("#duck-level");
 let clock;
 const bento = select(".bento");
-const sessions = createSessions(music, render, renderTime, () => onCall);
+const sessions = createSessions(music, render, renderTime, () => onCall || onShort || Boolean(shortResumeTimer));
 duckLevel.onchange = () => {
   if (!clip.playing && !onCall) toggleTab(clip);
   else updateVolume();
@@ -161,6 +165,8 @@ function updateVolume() {
   const volume = music.playing ? (ducking ? limit : 74) : 0;
   sessions.volume(volume);
   select(".duck").classList.toggle("lowered", ducking && music.playing);
+  select("#fade-state").textContent = !music.playing ? "Spotify" : !ducking ? "Music volume"
+    : clip.playing ? "Music fades from 74% to" : "Returning to 74%…";
   level.textContent = music.playing ? volume + "%" : "Paused";
   Array.from(wave.children).forEach((bar, i) => bar.classList.toggle("quiet", i >= volume * 0.8));
 }
@@ -195,6 +201,7 @@ function render() {
   }
   setIcon(recordButton, music.playing);
   select("span", recordButton).textContent = music.playing ? "Pause Spotify" : "Resume Spotify";
+  describe(select(".vinyl-toggle"), music.playing ? "Pause Spotify record" : "Resume Spotify record");
   select(".playlist").classList.toggle("stopped", !music.playing);
   const playing = tabs.filter((t) => t.playing).length;
   select(".batch span").textContent = playing ? playing + " playing" : "Paused";
@@ -210,26 +217,28 @@ function render() {
       (onCall ? "Call active" : "Call ended") + (music.playing ? " · Music playing" : " · Music paused");
   }
   const shortsPanel = select(".shorts");
-  if (shortsPanel) {
-    shortsPanel.classList.toggle("on-short", onShort);
-    shortsPanel.classList.toggle("music-paused", !music.playing);
-    setIcon(shortButton, onShort);
-    select("span", shortButton).textContent = onShort ? "Stop Short" : "Play Short";
-    shortButton.setAttribute("aria-pressed", String(onShort));
-    shortSwipe.hidden = !onShort;
-    select("#reel-title").textContent = shortReels[shortIndex];
-    select("#dock-track").textContent = music.tracks[music.index][0];
-    select("#dock-state").textContent = onShort && !music.playing
-      ? "Paused for Short"
-      : music.playing
-      ? "Playing"
-      : "Paused";
-    select(".shorts-status").textContent = onShort
-      ? "Short playing · Spotify auto-paused"
-      : shortResumeTimer
-      ? "Short stopped · Resuming Spotify in 1.5s…"
-      : (music.playing ? "Spotify playing" : "Spotify paused") + " · No Short active";
-  }
+  shortsPanel.classList.toggle("on-short", onShort);
+  shortsPanel.classList.toggle("music-paused", !music.playing);
+  shortsPanel.classList.toggle("resuming", Boolean(shortResumeTimer && resumeMusic && !onCall));
+  setIcon(shortButton, onShort);
+  setIcon(select(".reel-play"), onShort);
+  const action = onShort ? "Stop Short" : "Play Short";
+  select("span", shortButton).textContent = action;
+  reel.setAttribute("aria-label", action);
+  shortButton.setAttribute("aria-pressed", String(onShort));
+  shortSwipe.hidden = !onShort;
+  const [title, scene] = shortReels[shortIndex];
+  select("#reel-title").textContent = title;
+  shortsPanel.dataset.scene = scene;
+  select("#dock-track").textContent = music.tracks[music.index][0];
+  select("#dock-state").textContent = music.playing ? "Playing" : onCall ? "Paused for call"
+    : onShort && resumeMusic ? "Paused for Short" : shortResumeTimer ? "Resuming…" : "Paused";
+  select(".shorts-status").textContent = music.playing
+    ? (onShort ? "Spotify playing by request" : "Spotify playing")
+    : onCall ? "Spotify paused during the call"
+    : !resumeMusic ? "Spotify stays paused"
+    : onShort ? "Spotify paused while you watch"
+    : "Spotify resumes in 1.5 seconds…";
   if (clip.playing) {
     clearTimeout(restoreTimer);
     restoreTimer = null;
@@ -248,13 +257,24 @@ function render() {
     .map((tab) => tab.site + " " + (tab.playing ? "playing" : "paused"))
     .join(" · ");
 }
+// A call and a Short may overlap. Only restore music that the demo paused itself.
+function cancelResume() {
+  clearTimeout(shortResumeTimer);
+  shortResumeTimer = null;
+  resumeMusic = false;
+}
+function interruptMusic() {
+  resumeMusic ||= music.playing;
+  music.playing = false;
+}
+function restoreMusic() {
+  if (!onCall && !onShort && !shortResumeTimer && resumeMusic) {
+    music.playing = true;
+    resumeMusic = false;
+  }
+}
 function toggleTab(tab) {
-  if (tab === music && onCall) {
-    pausedForCall = false;
-  }
-  if (tab === music && onShort) {
-    pausedForShort = false;
-  }
+  if (tab === music) cancelResume();
   lastPlayed = tab;
   tab.playing = !tab.playing;
   pausedTogether = [];
@@ -279,7 +299,7 @@ for (const tab of tabs) {
       (other) => other !== tab && (other.playing || pausedTogether.includes(other)),
     );
     for (const other of tabs) other.playing = other === tab;
-    pausedForCall = false;
+    cancelResume();
     render();
   };
   for (const button of all("[data-step]", tab.node)) {
@@ -312,61 +332,73 @@ function selectTrack(tab, step) {
 const recordButton = select("#record-toggle");
 recordButton.onclick = () => toggleTab(music);
 clipButton.onclick = () => toggleTab(clip);
+select(".vinyl-toggle").onclick = recordButton.onclick;
 callButton.onclick = () => {
   onCall = !onCall;
-  if (onCall) {
-    pausedForCall = music.playing;
-    music.playing = false;
-  } else if (pausedForCall) {
-    music.playing = true;
-    pausedForCall = false;
-  }
+  if (onCall) interruptMusic();
+  else restoreMusic();
   render();
 };
 shortButton.onclick = () => {
   onShort = !onShort;
   if (onShort) {
-    if (shortResumeTimer) {
-      clearTimeout(shortResumeTimer);
-      shortResumeTimer = null;
-    } else {
-      pausedForShort = pausedForShort || music.playing;
-    }
-    music.playing = false;
-  } else if (pausedForShort && !onCall) {
     clearTimeout(shortResumeTimer);
+    shortResumeTimer = null;
+    interruptMusic();
+  } else if (resumeMusic) {
     shortResumeTimer = setTimeout(() => {
       shortResumeTimer = null;
-      if (!onShort && !onCall && pausedForShort) {
-        music.playing = true;
-        pausedForShort = false;
-      }
+      restoreMusic();
       render();
     }, 1500);
   }
   render();
 };
+let swiped = false;
+reel.onclick = (event) => {
+  if (!swiped || event.detail === 0) shortButton.click();
+};
+let touchStart;
+reel.onpointerdown = (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  reel.setPointerCapture(event.pointerId);
+  swiped = false;
+  touchStart = event.clientY;
+};
+reel.onpointercancel = () => (touchStart = null);
+reel.onpointerup = (event) => {
+  if (!event.isPrimary || touchStart == null) return;
+  swiped = touchStart - event.clientY > 32;
+  touchStart = null;
+  if (!swiped) return;
+  if (!onShort) shortButton.click();
+  shortSwipe.click();
+};
 shortSwipe.onclick = () => {
   shortIndex = (shortIndex + 1) % shortReels.length;
   render();
   if (canAnimate()) {
-    select(".reel-card").animate(
+    for (const animation of select(".reel-card").getAnimations({ subtree: true })) {
+      if (["travel", "reel-seek"].includes(animation.animationName)) animation.currentTime = 0;
+    }
+    select(".scenery").animate(
       [
-        { opacity: 0.4, transform: "translateY(18px) scale(0.97)" },
-        { opacity: 1, transform: "translateY(-4px) scale(1.02)" },
+        { opacity: 0.4, transform: "translateY(50%)" },
+        { opacity: 1, transform: "translateY(0)" },
       ],
       { id: "entrance", duration: 280, easing: "ease-out" },
     );
   }
 };
 batch.onclick = () => {
+  cancelResume();
   const playing = tabs.filter((tab) => tab.playing);
   if (playing.length && !pausedTogether.length) {
     pausedTogether = playing;
     for (const tab of playing) tab.playing = false;
   } else {
     for (const tab of pausedTogether.length ? pausedTogether : tabs) {
-      if (tab !== music || !onCall) tab.playing = true;
+      if (tab !== music || (!onCall && !onShort)) tab.playing = true;
     }
     pausedTogether = [];
   }

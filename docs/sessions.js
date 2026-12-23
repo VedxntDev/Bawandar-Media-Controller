@@ -1,4 +1,4 @@
-function createSessions(music, render, renderTime, inCall) {
+function createSessions(music, render, renderTime, interrupted) {
   const audio = select("#sample");
   const audition = select("#audition");
   const stop = select(".sound-stop");
@@ -15,11 +15,76 @@ function createSessions(music, render, renderTime, inCall) {
   const webAudio = window.AudioContext && location.protocol !== "file:";
   let bass, presence, trim, meterTimer;
   let tone = "default";
+  const stereo = select(".stereo");
+  const dial = select(".dial input");
+  const compare = select("#compare");
+  const spectrum = select(".spectrum");
+  const bars = Array.from({ length: 21 }, () => spectrum.appendChild(document.createElement("i")));
+  const descriptions = {
+    default: "Keeps the original tone.",
+    bass: "Boosts low notes and kick drums.",
+    voice: "Cuts rumble and brings speech forward.",
+  };
+  let savedMix = null;
+  let frequencies;
+  let visible = false;
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) {
+      drawStereo();
+      previewBeat();
+    }
+  }).observe(stereo);
+
+  // Give a single visual cue when trying a preset without sound.
+  function previewBeat() {
+    if (!canAnimate() || !music.playing || enabled || !slider.valueAsNumber) return;
+    const strength = tone === "bass" ? 1.09 : 1.045;
+    for (const cone of all(".woofer", stereo)) {
+      cone.animate(
+        [{ scale: 1 }, { scale: strength, offset: 0.25 }, { scale: 1 }],
+        { id: "entrance", duration: 380, easing: "ease-out" },
+      );
+    }
+  }
+
+  // The silent preview illustrates the preset. Once enabled, read the actual output spectrum.
+  function drawStereo(live = false) {
+    const percent = slider.valueAsNumber;
+    const moving = music.playing && canAnimate();
+    const measured = live && moving && analyser && !audio.paused;
+    if (measured) analyser.getByteFrequencyData(frequencies);
+    let low = 0;
+    bars.forEach((bar, i) => {
+      let value = 0;
+      if (measured) {
+        const start = Math.floor(1.32 ** i);
+        const end = Math.max(start + 1, Math.floor(1.32 ** (i + 1)));
+        for (let j = start; j < end; j++) value = Math.max(value, frequencies[j] / 210);
+      } else if (music.playing && percent) {
+        const shape = tone === "bass" && i < 6 ? 1.7 : tone === "voice" ? (i < 9 ? 0.38 : 1.4) : 1;
+        value = (0.48 + 0.22 * Math.sin(i * 1.43) + 0.14 * Math.cos(i * 0.58)) *
+          shape * Math.sqrt(percent / 100) * level;
+      }
+      if (i < 5) low = Math.max(low, value);
+      bar.style.setProperty("--height", Math.min(1, Math.max(0.045, value)));
+    });
+    stereo.style.setProperty("--beat", moving ? Math.min(low, 1) : 0);
+  }
   function adjustSample() {
     const percent = slider.valueAsNumber;
     select(".gain-head output").value = percent + "%";
-    slider.setAttribute("aria-valuetext", percent + "%");
+    dial.value = percent;
+    stereo.style.setProperty("--rotation", (percent * 0.45 - 135) + "deg");
+    select("#stereo-mode").textContent = (savedMix ? "Original" : tone) + " " + percent + "%";
+    compare.disabled = !savedMix && percent === 100 && tone === "default";
+    compare.setAttribute("aria-pressed", String(Boolean(savedMix)));
+    compare.textContent = savedMix ? "Back to mix" : "Try original";
+    select("#tone-description").textContent = savedMix ? "Original at 100%." : descriptions[tone];
+    slider.setAttribute("aria-valuetext", slider.value + "%");
+    dial.setAttribute("aria-valuetext", percent + "%");
     for (const preset of presets) preset.setAttribute("aria-pressed", String(preset.dataset.tone === tone));
+    drawStereo();
     if (!webAudio) {
       note.textContent = "Visual preview only. Open the live site in Chrome to hear these controls.";
       return;
@@ -36,18 +101,55 @@ function createSessions(music, render, renderTime, inCall) {
     // Reserve headroom for the full 6x gain and the bass shelf.
     trim.gain.setTargetAtTime(((speech ? 0.7 : 1) * percent) / 1600, now, 0.025);
   }
-  slider.oninput = adjustSample;
+  function editMix() {
+    savedMix = null;
+    adjustSample();
+  }
+  compare.onclick = () => {
+    if (savedMix) {
+      slider.value = savedMix.volume;
+      tone = savedMix.tone;
+      savedMix = null;
+    } else {
+      savedMix = { volume: slider.value, tone };
+      slider.value = 100;
+      tone = "default";
+    }
+    adjustSample();
+    previewBeat();
+  };
+  slider.oninput = editMix;
+  dial.oninput = () => {
+    slider.value = dial.value;
+    editMix();
+  };
+  // Use relative drag so grabbing the knob never jumps straight to high gain.
+  dial.onpointerdown = (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    dial.focus({ preventScroll: true });
+    dial.setPointerCapture(event.pointerId);
+    const start = dial.valueAsNumber;
+    dial.onpointermove = (move) => {
+      if (move.pointerId !== event.pointerId) return;
+      slider.value = start + (move.clientX - event.clientX + event.clientY - move.clientY) * 2;
+      editMix();
+    };
+  };
+  dial.onlostpointercapture = () => (dial.onpointermove = null);
   select("#gain-reset").onclick = () => {
     slider.value = 100;
-    adjustSample();
+    editMix();
   };
   for (const preset of presets)
     preset.onclick = () => {
       tone = preset.dataset.tone;
-      adjustSample();
+      editMix();
+      previewBeat();
     };
   adjustSample();
   function readMeter() {
+    if (visible && canAnimate()) drawStereo(true);
     const db = Math.max(-60, Math.round(20 * Math.log10(rms())));
     meter.style.setProperty("--db", ((db + 60) / 60) * 100 + "%");
     readout.textContent = db <= -60 ? "≤−60 dB" : db + " dB";
@@ -65,6 +167,7 @@ function createSessions(music, render, renderTime, inCall) {
   let timeout;
   function volume(percent) {
     level = percent / 100;
+    drawStereo();
     if (!gain) {
       audio.volume = level;
       return;
@@ -78,6 +181,7 @@ function createSessions(music, render, renderTime, inCall) {
       graph = new AudioContext();
       analyser = graph.createAnalyser();
       analyser.fftSize = 1024;
+      frequencies = new Uint8Array(analyser.frequencyBinCount);
       levels = new Float32Array(analyser.fftSize);
       gain = graph.createGain();
       gain.gain.value = level;
@@ -161,7 +265,7 @@ function createSessions(music, render, renderTime, inCall) {
     enabled = false;
     render();
   }
-  audition.onclick = () => (enabled ? mute() : enable(!inCall()));
+  audition.onclick = () => (enabled ? mute() : enable(!interrupted()));
   stop.onclick = mute;
   function seek(position) {
     music.elapsed = position;
