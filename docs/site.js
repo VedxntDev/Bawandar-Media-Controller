@@ -1,6 +1,3 @@
-// Paste the published Chrome Web Store listing URL here to switch every install link.
-const STORE_URL = "";
-
 const select = (selector, root = document) => root.querySelector(selector);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -71,46 +68,4 @@ for (const dialog of all("dialog")) {
     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)
       dialog.close();
   });
-}
-for (const link of all("[data-install]")) {
-  if (STORE_URL) {
-    link.href = STORE_URL;
-  } else {
-    link.setAttribute("aria-haspopup", "dialog");
-    link.onclick = (event) => {
-      event.preventDefault();
-      select("#setup").showModal();
-    };
-  }
-}
-
-// Let visitors on a phone take the install page to a desktop browser.
-if (!STORE_URL) {
-  const setup = select("#setup");
-  select(".setup-preview", setup).onclick = () => setup.close();
-  const handoff = document.createElement("button");
-  handoff.className = "desktop-link";
-  handoff.type = "button";
-  handoff.textContent = "Copy link for desktop";
-  handoff.setAttribute("aria-live", "polite");
-  const home =
-    location.protocol === "file:" ? "https://bawandar-sigma.vercel.app/" : new URL("./", location.href).href;
-  handoff.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(home);
-      handoff.textContent = "Link copied";
-    } catch {
-      const field = document.createElement("input");
-      field.readOnly = true;
-      field.value = home;
-      field.className = "desktop-link";
-      field.setAttribute("aria-label", "Copy this link to open on desktop");
-      handoff.replaceWith(field);
-      field.select();
-    }
-  };
-  setup.addEventListener("close", () => {
-    handoff.textContent = "Copy link for desktop";
-  });
-  select("p", setup).after(handoff);
 }
