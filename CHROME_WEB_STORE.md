@@ -39,7 +39,7 @@ KEY FEATURES
 • Spotify & YouTube Native Accuracy: Reads real track titles, artist/channel names, crisp album artwork, and true playback duration via Media Session and player DOM (no broken 7-second Spotify Canvas loops, and full YouTube Shorts support).
 • Minimalist Stacked UI: Compact light or dark cards with centered Prev / Play-Pause / Next controls, live interactive scrubber bar, and hover-only Solo | Mute | Dismiss actions.
 • Click Anywhere to Jump: Click a card's background, artwork, title, or subtitle to jump straight to that tab and window.
-• Smooth Volume Ducking (ON by default): Automatically fades Spotify/YouTube Music down smoothly when a video plays (18% for Shorts/clips, 10% for longer videos), keeps your exact original volume, waits 1.5s before restoring so swiping never pumps volume, and restores when the video pauses or closes.
+• Smooth Volume Ducking (ON by default) — Audible YouTube Shorts pause Spotify Web Player. After 1.5 seconds without a Short or call, Bawandar resumes only music it paused. Other videos lower music volume (18% for clips, 10% for longer videos in Adaptive mode) and restore the previous level when playback stops.
 • Call Auto-Pause (ON by default): Pauses music during audible Google Meet, Zoom, Microsoft Teams, or Discord calls and resumes when the call ends.
 • YouTube Ad Guard (ON by default): Skips volume ducking during YouTube ads.
 • Background Autoplay Shield (optional, OFF by default): Mutes unexpected background autoplay from non-media tabs.

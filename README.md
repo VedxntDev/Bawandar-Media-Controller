@@ -8,14 +8,14 @@ Tame the audio storm. Instant, ultra-minimal Chromium extension (Manifest V3) fo
 
 The dashboard and audio tools from Dashboard Preview 3 are now included in the main extension. The public stable ZIP remains v1.2.1 pending release. Run `python3 scripts/package.py` to create the store ZIP in the parent directory. Pass a new output filename to rebuild without overwriting a previous upload. See the [update packet](CHROME_WEB_STORE.md).
 
-Use the sliders icon at the top right. Each switch saves locally. **Done** returns to playback, and **Restore defaults** resets only the dashboard. You can hide Previous & next and the seek bar. Audio tools start hidden on new installs. When upgrading from the prior preview, Tab Volume follows the existing mixer preference and Bass Boost follows Voice Clarity until customized.
+Use the sliders icon at the top right. Each switch saves locally. **Done** returns to playback, and **Restore defaults** resets only the dashboard. You can hide Previous & next and the seek bar. Audio tools start hidden on new installs. Choose **Use mixer only** to stop Bawandar’s tab capture, hide its four capture tools and keep player volume controls. This choice is saved locally. You can re-enable the tools individually later.
 
 - **Tab Volume** multiplies the selected tab’s output by 0–600%. Drag or enter a percentage and press Enter. Start low. Strong gain can distort audio. Peaks are softened, so 300% means 3× signal gain before peak control, not 3× perceived loudness. Reset to 100% leaves any selected EQ in place.
-- **Bass Boost** adds a low shelf (+8 dB below the 240 Hz transition). Choose one of Default, Voice Clarity or Bass Boost. Default removes EQ without changing gain. Volume and EQ stay active after closing the popup. **Stop** clears all tab processing.
+- **Bass Boost** adds a low shelf (+8 dB below the 240 Hz transition). Choose one of Default, Voice Clarity or Bass Boost. Default removes EQ without changing gain. Volume and EQ stay active after closing the popup. **Stop capture** clears all tab processing.
 - **Audio Mixer** adds a 0–100% slider to each supported card. It changes the site's player volume. A manual adjustment during a fade replaces the pending restore. Some sites need a permission grant or do not expose a controllable player.
 - **Volume Analyzer** measures the selected tab's live RMS level in dBFS. It stops when the popup closes.
 - **Voice Clarity** uses a speech EQ, reducing low frequencies and emphasizing the speech range. It continues after closing the popup until you turn it off, remove it, reload or close that tab.
-- On Chrome 116+, approve the extension permissions at installation or reload. Open Bawandar from the toolbar on the media tab to change Tab Volume, select a preset or start the analyzer. These tools share one audio source. Check the displayed hostname and select **Stop** before switching sources. Chrome can display a capture indicator. All processing is local and no audio is saved.
+- On Chrome 116+, approve the extension permissions at installation or reload. Open Bawandar from the toolbar on the media tab to change Tab Volume, select a preset or start the analyzer. These tools share one audio source. Check the displayed hostname and select **Stop capture** before switching sources. Chrome can display a capture indicator. All processing is local and no audio is saved.
 
 ## New in 1.2.1
 
@@ -67,7 +67,7 @@ To make shortcuts work even when Dia/Chrome is unfocused:
 
 ## Automatic Audio Controls (Right-Click Toolbar Icon)
 Right-click the Bawandar icon to toggle:
-- **Smooth Volume Ducking** *(ON)* — Fades Spotify/YouTube Music smoothly down when another video plays (`18%` for Shorts/clips, `10%` for longer videos), remembers your exact original volume, waits `1.5s` before fading back up so swiping/seeking never pumps volume, and auto-restores when the video pauses or closes.
+- **Smooth Volume Ducking** *(ON)* — Audible YouTube Shorts pause Spotify Web Player. After 1.5 seconds without a Short or call, Bawandar resumes only music it paused. Other videos lower music volume (18% for clips, 10% for longer videos in Adaptive mode) and restore the previous level when playback stops.
 - **Call Auto-Pause** *(ON)* — Pauses music during audible Google Meet / Zoom / Teams / Discord calls and resumes when the call ends.
 - **YouTube Ad Guard** *(ON)* — Skips ducking during YouTube ads.
 - **Background Autoplay Shield** *(OFF by default)* — Mutes unexpected background autoplay from non-media tabs.

@@ -6,7 +6,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 module.exports = async function testToolbarAudio({ ctx, w, music, url }) {
   await music.bringToFront();
   await w.evaluate(() =>
-    chrome.storage.local.set({ dashboard: { meter: true, voice: true, mixer: true } }),
+    chrome.storage.local.set({ dashboard: { meter: true, voice: true, mixer: true, boost: true, bass: true } }),
   );
   const browser = await ctx.browser().newBrowserCDPSession();
   const targets = async (filter) => (await browser.send("Target.getTargets", { filter })).targetInfos;
@@ -127,6 +127,28 @@ module.exports = async function testToolbarAudio({ ctx, w, music, url }) {
   await until('document.querySelector("#bass").getAttribute("aria-pressed")==="true"');
   await run('document.querySelector("#neutral").click()');
   await until('document.querySelector("#stop-audio").hidden');
+  await wait(300);
+  await run('document.querySelector("#bass").click()');
+  await until('document.querySelector("#bass").getAttribute("aria-pressed")==="true"');
+  await run('document.querySelector("#customize").click()');
+  await run('document.querySelector("#mixer-only").click()');
+  await until('document.querySelector("#stop-audio").hidden && document.querySelector("#audio-tools").hidden');
+  await wait(300);
+  const prefs = await w.evaluate(async () => (await chrome.storage.local.get("dashboard")).dashboard);
+  assert(prefs.mixer && !prefs.bass && !prefs.voice && !prefs.boost && !prefs.meter);
+  // Chromium can retain the last entry with status "stopped".
+  const captureStopped = () => w.evaluate(async () =>
+    (await chrome.tabCapture.getCapturedTabs()).every((tab) => tab.status === "stopped"),
+  );
+  assert(await captureStopped());
+  await run('document.querySelector("#customize").click()');
+  await until('document.querySelector(".volume-row input")?.offsetWidth > 0');
+  await run('const mix=document.querySelector(".volume-row input");mix.value=65;mix.dispatchEvent(new Event("input"))');
+  await music.waitForFunction(() => document.querySelector("audio").volume === 0.65);
+  await run('mix.value=74;mix.dispatchEvent(new Event("input"))');
+  await music.waitForFunction(() => document.querySelector("audio").volume === 0.74);
+  assert(await captureStopped());
+  console.log("Mixer only released capture and adjusted Spotify volume without a new stream");
   await browser.send("Target.closeTarget", { targetId: popup.targetId });
   await browser.detach();
   await w.evaluate(() => chrome.storage.local.remove("dashboard"));

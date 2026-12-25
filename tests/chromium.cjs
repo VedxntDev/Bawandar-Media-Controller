@@ -73,9 +73,27 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await shot("start");
     await require("./dashboard.cjs")({ ctx, w, music, popup, url });
     await require("./toolbar-audio.cjs")({ ctx, w, music, url });
+    // Shorts pause Spotify, while regular clips exercise volume ducking.
+    await music.evaluate(() => {
+      const button = document.querySelector("button");
+      const player = document.querySelector("audio");
+      button.onclick = () => {
+        if (player.paused) player.play();
+        else player.pause();
+        button.setAttribute("aria-label", player.paused ? "Play" : "Pause");
+      };
+    });
     await yt.goto("https://www.youtube.com/shorts/demo");
+    await yt.setContent('<video autoplay loop src="/tone.wav"></video>');
+    await music.waitForFunction(() => document.querySelector("audio").paused, null, { timeout: 5000 });
+    await yt.goto("about:blank");
+    await music.waitForFunction(() => !document.querySelector("audio").paused, null, { timeout: 7000 });
+    assert(await w.evaluate(async () => (await chrome.tabCapture.getCapturedTabs())
+      .every((tab) => tab.status === "stopped")));
+    console.log("Spotify paused and resumed for Shorts without capture");
+    await yt.goto("https://www.youtube.com/watch?v=demo");
     await yt.setContent(
-      '<title>Lisbon in 30 seconds - YouTube</title><div id="movie_player"><video autoplay loop src="/tone.wav"></video></div>',
+      '<title>Lisbon in 30 seconds - YouTube</title><div id="movie_player"><video class="html5-main-video" autoplay loop src="/tone.wav"></video></div>',
     );
     const volume = async (target) => {
       await music.waitForFunction(

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Bawandar",
   "short_name": "Bawandar",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Control music and videos across tabs with automatic fades, up to 600% tab volume, Bass Boost and Voice Clarity.",
   "permissions": [
     "activeTab",

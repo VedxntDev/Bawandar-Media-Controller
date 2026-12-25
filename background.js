@@ -5,6 +5,8 @@ const tabLastActivatedAt = new Map(); // tabId -> timestamp (for optional Autopl
 let autoEvalTimer = null;
 let restoreGraceTimer = null;
 let callResumeGraceTimer = null;
+let spotifyResumeTimer = null;
+let spotifyResumeAt = 0;
 let autoEvalRunning = false;
 let autoEvalPending = false;
 
@@ -37,8 +39,11 @@ async function getSessionState() {
     OMNI_ACTIVITY_KEY,
     OMNI_DUCKED_KEY,
     OMNI_CALL_PAUSED_KEY,
+    OMNI_AUTO_STATUS_KEY,
+    "spotifyPauseDocuments",
   ]);
   return {
+    spotifyPauseDocuments: data.spotifyPauseDocuments || {},
     cache: data[OMNI_CACHE_KEY] || {},
     activeIds: Array.isArray(data[OMNI_ACTIVE_KEY]) ? data[OMNI_ACTIVE_KEY] : [],
     pausedByBatch: Array.isArray(data[OMNI_PAUSED_KEY]) ? data[OMNI_PAUSED_KEY] : [],
@@ -50,6 +55,10 @@ async function getSessionState() {
         : {},
     duckedTabIds: Array.isArray(data[OMNI_DUCKED_KEY]) ? data[OMNI_DUCKED_KEY] : [],
     pausedByCallIds: Array.isArray(data[OMNI_CALL_PAUSED_KEY]) ? data[OMNI_CALL_PAUSED_KEY] : [],
+    autoStatusByTab:
+      data[OMNI_AUTO_STATUS_KEY] && typeof data[OMNI_AUTO_STATUS_KEY] === "object"
+        ? data[OMNI_AUTO_STATUS_KEY]
+        : {},
   };
 }
 
@@ -64,6 +73,7 @@ async function saveSessionState(patch) {
   if ("duckedTabIds" in patch) out[OMNI_DUCKED_KEY] = Array.from(new Set(patch.duckedTabIds));
   if ("pausedByCallIds" in patch)
     out[OMNI_CALL_PAUSED_KEY] = Array.from(new Set(patch.pausedByCallIds));
+  if ("autoStatusByTab" in patch) out[OMNI_AUTO_STATUS_KEY] = patch.autoStatusByTab;
   await chrome.storage.session.set(out);
 }
 
@@ -482,11 +492,18 @@ async function restoreAllDuckedTabs(durationMs = OMNI_DUCK_UP_MS) {
     clearTimeout(restoreGraceTimer);
     restoreGraceTimer = null;
   }
-  const [{ duckedTabIds }, tabs] = await Promise.all([getSessionState(), chrome.tabs.query({})]);
+  const [{ duckedTabIds, autoStatusByTab }, tabs] = await Promise.all([getSessionState(), chrome.tabs.query({})]);
   const liveIds = new Set(tabs.filter((t) => !t.discarded && !isRestrictedUrl(t.url)).map((t) => t.id));
   const toRestore = duckedTabIds.filter((id) => liveIds.has(id));
   const results = await Promise.all(toRestore.map(id => executeTabVolume(id, "restore", 1, durationMs)));
-  await saveSessionState({ duckedTabIds: toRestore.filter((id, i) => !results[i]?.ok) });
+  const remaining = toRestore.filter((id, i) => !results[i]?.ok);
+  const nextStatus = { ...autoStatusByTab };
+  for (const id of toRestore) {
+    if (!remaining.includes(id) && String(nextStatus[String(id)] || "").startsWith("Ducked")) {
+      delete nextStatus[String(id)];
+    }
+  }
+  await saveSessionState({ duckedTabIds: remaining, autoStatusByTab: nextStatus });
 }
 
 function scheduleAudioAutomation(delayMs = 240) {
@@ -566,6 +583,84 @@ async function recoverVolumes() {
   scheduleAudioAutomation(30);
 }
 
+function isYouTubeShortsUrl(url) {
+  if (getSiteKind(url) !== "youtube") return false;
+  try {
+    return new URL(url).pathname.startsWith("/shorts/");
+  } catch {
+    return false;
+  }
+}
+
+// Calls and Shorts share ownership so ending one cannot resume over the other.
+// Target the original document only, even if the same tab later loads a new player.
+async function syncSpotifyPause(hold, documents, liveTabs, audibleMusic) {
+  const owned = { ...documents };
+  const newlyPaused = [];
+  const resumed = [];
+  for (const id of Object.keys(owned)) {
+    const tab = liveTabs.get(Number(id));
+    if (!isSpotifyPlayer(tab) || tab.discarded) delete owned[id];
+  }
+
+  if (hold) {
+    clearTimeout(spotifyResumeTimer);
+    spotifyResumeTimer = null;
+    spotifyResumeAt = 0;
+    await Promise.allSettled(audibleMusic.filter(isSpotifyPlayer).map(async ({ id }) => {
+      const res = await withTimeout(
+        chrome.scripting.executeScript({
+          target: { tabId: id }, world: "MAIN", func: omniMedia, args: ["pauseSpotify"],
+        }),
+        1200,
+        null
+      );
+      const injection = res?.[0];
+      if (injection?.result?.ok) {
+        owned[id] = injection.documentId || true;
+        newlyPaused.push(id);
+      }
+    }));
+  } else if (Object.keys(owned).length) {
+    const remaining = spotifyResumeAt ? spotifyResumeAt - Date.now() : OMNI_RESTORE_GRACE_MS;
+    if (!spotifyResumeAt || remaining > 0) {
+      if (!spotifyResumeAt) spotifyResumeAt = Date.now() + OMNI_RESTORE_GRACE_MS;
+      if (!spotifyResumeTimer) {
+        // Recheck live triggers after swipe gaps, including when an evaluation is busy.
+        spotifyResumeTimer = setTimeout(() => {
+          spotifyResumeTimer = null;
+          scheduleAudioAutomation(0);
+        }, Math.max(10, remaining));
+      }
+    } else {
+      spotifyResumeAt = 0;
+      clearTimeout(spotifyResumeTimer);
+      spotifyResumeTimer = null;
+      await Promise.allSettled(Object.entries(owned).map(async ([id, documentId]) => {
+        delete owned[id];
+        resumed.push(Number(id));
+        const tab = liveTabs.get(Number(id));
+        if (!tab || tab.mutedInfo?.muted) return;
+        const target = typeof documentId === "string"
+          ? { tabId: Number(id), documentIds: [documentId] }
+          : { tabId: Number(id) };
+        await withTimeout(
+          chrome.scripting.executeScript({
+            target,
+            world: "MAIN", func: omniMedia, args: ["resumeSpotify"],
+          }),
+          1200,
+          null
+        );
+      }));
+    }
+  }
+  if (JSON.stringify(owned) !== JSON.stringify(documents)) {
+    await chrome.storage.session.set({ spotifyPauseDocuments: owned });
+  }
+  return { owned, newlyPaused, resumed };
+}
+
 async function evaluateAudioAutomation(graceExpired = false) {
   if (autoEvalRunning) {
     autoEvalPending = true;
@@ -589,6 +684,14 @@ async function evaluateAudioAutomation(graceExpired = false) {
     // Clean stale IDs
     let duckedIds = state.duckedTabIds.filter((id) => liveTabMap.has(id));
     let callPausedIds = state.pausedByCallIds.filter((id) => liveTabMap.has(id));
+    const nextStatus = {};
+    for (const [k, v] of Object.entries(state.autoStatusByTab || {})) {
+      const id = Number(k);
+      if (!liveTabMap.has(id)) continue;
+      if (duckedIds.includes(id) || callPausedIds.includes(id) || state.spotifyPauseDocuments[k]) {
+        nextStatus[k] = v;
+      }
+    }
 
     // ── 1. Video Call Auto-Pause (Meet / Zoom / Teams / Discord) ───────────
     if (prefs.callAutoPauseEnabled && audibleCalls.length > 0) {
@@ -596,14 +699,17 @@ async function evaluateAudioAutomation(graceExpired = false) {
         clearTimeout(callResumeGraceTimer);
         callResumeGraceTimer = null;
       }
-      if (audibleMusic.length > 0) {
-        const musicIds = audibleMusic.map((t) => t.id);
+      const { owned } = await syncSpotifyPause(true, state.spotifyPauseDocuments, liveTabMap, audibleMusic);
+      for (const id of Object.keys(owned)) nextStatus[String(id)] = "Paused for call";
+      const musicIds = audibleMusic.filter(t => !isSpotifyPlayer(t)).map(t => t.id);
+      if (musicIds.length > 0) {
         const results = await Promise.all(musicIds.map(id => executeTabAction(id, "pause")));
         const paused = musicIds.filter((id, i) => results[i]?.ok);
+        for (const id of paused) nextStatus[String(id)] = "Paused for call";
         callPausedIds = Array.from(new Set([...callPausedIds, ...paused]));
-        await saveSessionState({ pausedByCallIds: callPausedIds });
         musicIds.forEach((id) => scheduleTabRefresh(id, 220));
       }
+      await saveSessionState({ pausedByCallIds: callPausedIds, autoStatusByTab: nextStatus });
       // Don't layer ducking on top of a call pause
       if (duckedIds.length > 0) {
         await restoreAllDuckedTabs(200);
@@ -631,7 +737,11 @@ async function evaluateAudioAutomation(graceExpired = false) {
           if (stillInCall) return;
           const liveSet = new Set(curTabs.filter((t) => !t.discarded).map((t) => t.id));
           const resumeIds = curState.pausedByCallIds.filter((id) => liveSet.has(id));
-          await saveSessionState({ pausedByCallIds: [] });
+          const cleanedStatus = { ...(curState.autoStatusByTab || {}) };
+          for (const id of curState.pausedByCallIds) {
+            if (cleanedStatus[String(id)] === "Paused for call") delete cleanedStatus[String(id)];
+          }
+          await saveSessionState({ pausedByCallIds: [], autoStatusByTab: cleanedStatus });
           if (resumeIds.length > 0) {
             await Promise.allSettled(resumeIds.map((id) => executeTabAction(id, "play")));
             resumeIds.forEach((id) => scheduleTabRefresh(id, 240));
@@ -642,6 +752,9 @@ async function evaluateAudioAutomation(graceExpired = false) {
 
     // ── 2. Smooth Volume Ducking (+ Content-Aware & YouTube Ad Guard) ──────
     if (!prefs.duckingEnabled) {
+      const { resumed } = await syncSpotifyPause(false, state.spotifyPauseDocuments, liveTabMap, audibleMusic);
+      for (const id of resumed) delete nextStatus[String(id)];
+      if (resumed.length > 0) await saveSessionState({ autoStatusByTab: nextStatus });
       if (duckedIds.length > 0) await restoreAllDuckedTabs(300);
       return;
     }
@@ -674,7 +787,32 @@ async function evaluateAudioAutomation(graceExpired = false) {
       }
     }
 
-    if (validTriggers.length > 0 && audibleMusic.length > 0) {
+    let shortsPlaying = validTriggers.some(({ tab }) => isYouTubeShortsUrl(tab.url));
+    if (!shortsPlaying && Object.keys(state.spotifyPauseDocuments).length > 0) {
+      const silentActiveShort = tabs.find(
+        (t) => t.active && !t.mutedInfo?.muted && !t.discarded && isYouTubeShortsUrl(t.url)
+      );
+      if (silentActiveShort) {
+        const info = await inspectTab(silentActiveShort);
+        if (info?.isPlaying && !(prefs.adGuardEnabled && info.isAd)) {
+          shortsPlaying = true;
+        }
+      }
+    }
+    const { owned: ownedSpotify, resumed: resumedSpotify } = await syncSpotifyPause(
+      shortsPlaying,
+      state.spotifyPauseDocuments,
+      liveTabMap,
+      audibleMusic
+    );
+    if (shortsPlaying) {
+      for (const id of Object.keys(ownedSpotify)) nextStatus[String(id)] = "Paused for Shorts";
+    }
+    for (const id of resumedSpotify) {
+      if (String(nextStatus[String(id)] || "").startsWith("Paused")) delete nextStatus[String(id)];
+    }
+    const duckTargets = audibleMusic.filter(t => !shortsPlaying || !isSpotifyPlayer(t) || !ownedSpotify[t.id]);
+    if (validTriggers.length > 0 && duckTargets.length > 0) {
       // Cancel pending fade-up restore so rapid Shorts swiping never pumps volume
       if (restoreGraceTimer) {
         clearTimeout(restoreGraceTimer);
@@ -686,16 +824,22 @@ async function evaluateAudioAutomation(graceExpired = false) {
       );
 
       const duckResults = await Promise.allSettled(
-        audibleMusic.map((t) => executeTabVolume(t.id, "duck", targetLevel, OMNI_DUCK_DOWN_MS))
+        duckTargets.map((t) => executeTabVolume(t.id, "duck", targetLevel, OMNI_DUCK_DOWN_MS))
       );
       const nextDucked = new Set(duckedIds);
       duckResults.forEach((res, idx) => {
         if (res.status === "fulfilled" && res.value && res.value.ok && !res.value.skipped) {
-          nextDucked.add(audibleMusic[idx].id);
+          const id = duckTargets[idx].id;
+          nextDucked.add(id);
+          nextStatus[String(id)] = `Ducked ${Math.round(targetLevel * 100)}%`;
         }
       });
-      await saveSessionState({ duckedTabIds: Array.from(nextDucked) });
+      await saveSessionState({ duckedTabIds: Array.from(nextDucked), autoStatusByTab: nextStatus });
       return;
+    }
+
+    if (JSON.stringify(nextStatus) !== JSON.stringify(state.autoStatusByTab)) {
+      await saveSessionState({ autoStatusByTab: nextStatus });
     }
 
     // No active valid trigger → fade music back up after 1.5s anti-pumping grace delay
@@ -783,7 +927,7 @@ if (chrome.contextMenus) {
     } else if (info.menuItemId === "toggle-ducking") {
       const next = await savePrefs({ duckingEnabled: Boolean(info.checked) });
       if (!next.duckingEnabled) await restoreAllDuckedTabs(300);
-      else scheduleAudioAutomation(80);
+      scheduleAudioAutomation(80);
     } else if (info.menuItemId === "toggle-call-pause") {
       await savePrefs({ callAutoPauseEnabled: Boolean(info.checked) });
       scheduleAudioAutomation(80);
@@ -798,6 +942,29 @@ if (chrome.contextMenus) {
       await handlePauseResumeAll();
     }
   });
+}
+
+if (chrome.storage?.onChanged) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes[OMNI_PREFS_KEY]) return;
+    const next = { ...OMNI_DEFAULT_PREFS, ...(changes[OMNI_PREFS_KEY].newValue || {}) };
+    buildContextMenus();
+    if (!next.duckingEnabled) restoreAllDuckedTabs(300);
+    scheduleAudioAutomation(80);
+  });
+}
+
+async function applySiteVolumeMemory(tab) {
+  if (!tab || tab.discarded || isRestrictedUrl(tab.url)) return;
+  const host = getHostname(tab.url);
+  if (!host) return;
+  const [{ dashboard, [OMNI_SITE_VOLUMES_KEY]: siteVolumes }, state] = await Promise.all([
+    chrome.storage.local.get(["dashboard", OMNI_SITE_VOLUMES_KEY]),
+    getSessionState(),
+  ]);
+  if (!dashboard?.mixer || !siteVolumes || typeof siteVolumes[host] !== "number") return;
+  if (state.duckedTabIds.includes(tab.id)) return;
+  await executeTabVolume(tab.id, "applySaved", siteVolumes[host], 0);
 }
 
 // ── Event Listeners ─────────────────────────────────────────────────────────
@@ -848,7 +1015,12 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 
   if ("audible" in changeInfo || "mutedInfo" in changeInfo) {
     updateBadgeFromTabs();
+  }
+  if ("audible" in changeInfo || "mutedInfo" in changeInfo || "url" in changeInfo) {
     scheduleAudioAutomation(220);
+  }
+  if (changeInfo.audible || changeInfo.status === "complete") {
+    applySiteVolumeMemory(tab).catch(() => {});
   }
 
   const state = await getSessionState();
@@ -937,11 +1109,13 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
     lastActiveAt,
     duckedTabIds,
     pausedByCallIds,
+    autoStatusByTab,
   } = await getSessionState();
   const key = String(tabId);
   const hadCache = Boolean(cache[key]);
   if (hadCache) delete cache[key];
   delete lastActiveAt[key];
+  delete autoStatusByTab[key];
   const nextActive = activeIds.filter((id) => id !== tabId);
   const nextLastId =
     lastPlayedTabId === tabId
@@ -959,6 +1133,7 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
     lastPlayedTabId: nextLastId,
     duckedTabIds: duckedTabIds.filter((id) => id !== tabId),
     pausedByCallIds: pausedByCallIds.filter((id) => id !== tabId),
+    autoStatusByTab,
   });
   if (hadCache) updateBadgeFromTabs();
   // Trigger restore/resume immediately if a trigger/call tab was closed with Cmd+W
@@ -1028,8 +1203,8 @@ async function hasAudioPage() {
 // After a worker restart, check once for a surviving offscreen session.
 let audioTab;
 let openingAudio = false;
-async function startAudio({ tabId, origin, meter, voice, bass, volume = 100 }) {
-  if (openingAudio || (!meter && !voice && !bass && volume === 100))
+async function startAudio({ tabId, origin, meter, voice, bass, mono, volume = 100 }) {
+  if (openingAudio || (!meter && !voice && !bass && !mono && volume === 100))
     return { error: "An audio request is already in progress." };
   openingAudio = true;
   try {
@@ -1047,6 +1222,9 @@ async function startAudio({ tabId, origin, meter, voice, bass, volume = 100 }) {
         reasons: ["USER_MEDIA"],
         justification: "Process a selected tab locally for volume, bass, speech EQ and a live meter.",
       });
+    } else {
+      await chrome.runtime.sendMessage({ target: "audio", action: "stop" }).catch(() => null);
+      audioTab = null;
     }
     const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
     const result = await chrome.runtime.sendMessage({
@@ -1059,6 +1237,7 @@ async function startAudio({ tabId, origin, meter, voice, bass, volume = 100 }) {
       volume,
       meter,
       voice,
+      mono: !!mono,
     });
     audioTab = result?.tabId ?? null;
     const current = await chrome.tabs.get(tabId).catch(() => null);

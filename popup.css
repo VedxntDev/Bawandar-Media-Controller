@@ -224,6 +224,10 @@ body {
   margin-top: 1px;
 }
 
+.card.is-auto .subtitle {
+  color: var(--accent);
+}
+
 /* Right indicator at rest: subtle monochrome waveform (+ optional muted dot) */
 .status-icons {
   display: flex;
@@ -587,7 +591,7 @@ body {
 }
 .dash-head button,
 #audio-tools button,
-#defaults,
+#preferences button,
 .volume-row button {
   border: 0;
   border-radius: 7px;
@@ -606,7 +610,7 @@ body {
 }
 .dash-head button:hover,
 #audio-tools button:hover,
-#defaults:hover,
+#preferences button:hover,
 .volume-row button:hover {
   background: var(--pill-bg-hover);
 }
@@ -676,8 +680,18 @@ body {
 #preferences input:checked:before {
   transform: translateX(14px);
 }
-#defaults {
-  margin-top: 12px;
+#preferences select {
+  background: var(--pill-bg-hover);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+#preferences button {
+  margin-top: 10px;
 }
 #dash-error:empty {
   display: none;
@@ -693,6 +707,9 @@ body {
   gap: 7px;
   background: var(--card-bottom);
   border-radius: 13px;
+}
+#stop-audio {
+  flex: none;
 }
 #audio-source {
   overflow: hidden;

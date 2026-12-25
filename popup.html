@@ -22,20 +22,30 @@
         <legend>Player controls</legend>
         <label>Previous &amp; next<input type="checkbox" name="skip" role="switch"></label>
         <label>Seek bar<input type="checkbox" name="seek" role="switch"></label>
+        <label><span>Audio Mixer<small>Player volume, 0–100%. No tab capture.</small></span><input type="checkbox" name="mixer" role="switch"></label>
       </fieldset>
       <fieldset>
-        <legend>Audio tools</legend>
+        <legend>Tab audio capture</legend>
         <label><span>Tab Volume<small>Adjust the current tab from 0 to 600%</small></span><input type="checkbox" name="boost" role="switch"></label>
         <label><span>Bass Boost<small>Enhance low frequencies</small></span><input type="checkbox" name="bass" role="switch"></label>
-        <label><span>Audio Mixer<small>Volume for each supported player</small></span><input type="checkbox" name="mixer" role="switch"></label>
         <label><span>Volume Analyzer<small>Live level of the current tab</small></span><input type="checkbox" name="meter" role="switch"></label>
         <label><span>Voice Clarity<small>Emphasize speech in the current tab</small></span><input type="checkbox" name="voice" role="switch"></label>
+        <label><span>Mono Audio<small>Combine stereo into one channel</small></span><input type="checkbox" name="mono" role="switch"></label>
       </fieldset>
-      <p>Audio tools start only when you use them. Removing a tool stops its processing.</p>
+      <fieldset id="auto-prefs">
+        <legend>Automation</legend>
+        <label><span>Smart ducking &amp; Shorts pause<small>Pause Spotify for Shorts, fade for videos</small></span><input type="checkbox" data-auto="duckingEnabled" role="switch"></label>
+        <label><span>Duck level</span><select data-auto="duckLevel" aria-label="Duck level"><option value="0">Adaptive</option><option value="0.3">Subtle (30%)</option><option value="0.18">Balanced (18%)</option><option value="0.08">Deep (8%)</option></select></label>
+        <label><span>Call auto-pause<small>Pause music for Meet, Zoom, Teams &amp; Discord</small></span><input type="checkbox" data-auto="callAutoPauseEnabled" role="switch"></label>
+        <label><span>YouTube Ad Guard<small>Skip ducking during YouTube ads</small></span><input type="checkbox" data-auto="adGuardEnabled" role="switch"></label>
+        <label><span>Background Autoplay Shield<small>Mute unexpected background audio tabs</small></span><input type="checkbox" data-auto="autoplayShieldEnabled" role="switch"></label>
+      </fieldset>
+      <p>Using tab effects can show a sharing banner. Mixer only stops capture and turns off all effects.</p>
+      <button type="button" id="mixer-only">Use mixer only</button>
       <button type="button" id="defaults">Restore defaults</button>
     </section>
     <section id="audio-tools" hidden aria-label="Tab audio">
-      <div class="tool-row"><span id="audio-source">Current tab</span><button id="stop-audio" hidden>Stop</button></div>
+      <div class="tool-row"><span id="audio-source">Current tab</span><button id="stop-audio" hidden>Stop capture</button></div>
       <div id="boost-row">
         <div class="tool-row"><label for="boost">Tab volume</label><label class="gain-entry"><input type="number" inputmode="numeric" min="0" max="600" step="1" value="100" aria-label="Tab volume percent" id="boost-value">%</label><button id="reset-volume">Reset to 100%</button></div>
         <input type="range" id="boost" min="0" max="600" step="1" value="100" aria-describedby="audio-note">
@@ -45,6 +55,7 @@
         <button id="neutral" aria-pressed="true">Default</button>
         <button id="voice" aria-pressed="false">Voice Clarity</button>
         <button id="bass" aria-pressed="false">Bass Boost</button>
+        <button id="mono" aria-pressed="false" hidden>Mono</button>
       </div>
       <div class="tool-row" id="meter-row"><button id="meter" aria-pressed="false">Analyze</button><meter id="level" min="-60" max="0" value="-60" aria-label="Audio level in dBFS"></meter><span id="reading">— dB</span></div>
       <small id="audio-note">Processes tab audio locally. No recording.</small>

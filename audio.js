@@ -34,19 +34,22 @@ function peakCurve() {
   return curve;
 }
 
-function configure({ meter = false, voice = false, bass = false, volume = 100 }) {
+function configure({ meter = false, voice = false, bass = false, mono = false, volume = 100 }) {
   volume = Number.isFinite(volume) ? Math.min(600, Math.max(0, volume)) : 100;
-  if (!meter && !voice && !bass && volume === 100) return stop();
+  if (!meter && !voice && !bass && !mono && volume === 100) return stop();
   const s = session;
   if (!s) return;
   s.meter = meter;
   s.voice = voice;
   s.bass = bass && !voice;
+  s.mono = Boolean(mono);
   s.volume = volume;
   // Attenuate rumble and emphasize consonants, with some headroom.
   const now = s.context.currentTime;
   s.low.gain.setTargetAtTime(voice ? -6 : s.bass ? 8 : 0, now, 0.025);
   s.presence.gain.setTargetAtTime(voice ? 4 : 0, now, 0.025);
+  s.output.channelCount = s.mono ? 1 : 2;
+  s.output.channelCountMode = s.mono ? "explicit" : "max";
   s.output.gain.setTargetAtTime(((voice ? 0.7 : 1) * volume) / 1600, now, 0.025);
   clearTimeout(meterTimeout);
   if (meter) keepMeterAlive();
@@ -116,7 +119,7 @@ function state() {
     for (const sample of buffer) sum += sample * sample;
     db = Math.max(-60, Math.min(0, Math.round(10 * Math.log10(sum / buffer.length))));
   }
-  return { tabId, host, meter, voice, db, bass: session.bass, volume: session.volume };
+  return { tabId, host, meter, voice, db, bass: session.bass, mono: !!session.mono, volume: session.volume };
 }
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg?.target !== "audio" || sender.id !== chrome.runtime.id) return;
@@ -131,7 +134,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     );
     return true;
   }
-  if (session && msg.tabId === session.tabId) {
+  if (session && (msg.tabId === session.tabId || msg.action === "stop" && msg.tabId == null)) {
     if (msg.action === "configure") configure(msg);
     if (msg.action === "hideMeter") configure({ ...session, meter: false });
     if (msg.action === "stop") stop();

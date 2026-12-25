@@ -9,6 +9,8 @@ const OMNI_LAST_KEY = "lastPlayedTabId";
 const OMNI_ACTIVITY_KEY = "mediaLastActiveAt";
 const OMNI_DUCKED_KEY = "duckedTabIds";
 const OMNI_CALL_PAUSED_KEY = "pausedByCallIds";
+const OMNI_AUTO_STATUS_KEY = "autoStatusByTab";
+const OMNI_SITE_VOLUMES_KEY = "omniSiteVolumes";
 const OMNI_PREFS_KEY = "omniPrefs";
 const OMNI_MAX_PAUSED_CARDS = 4;
 const OMNI_TTL_MUSIC_MS = 3 * 60 * 60 * 1000; // 3 hours (Spotify / YouTube Music)
@@ -917,6 +919,15 @@ function omniMedia(action, value) {
       const wasPlaying = navigator.mediaSession?.playbackState === "playing";
       return { ok, isPlaying: !wasPlaying, via: "space" };
     }
+    if (action === "pauseSpotify") {
+      // Chrome can still report audible after a manual pause. Only claim a real click.
+      if (location.hostname !== "open.spotify.com" || !playBtn || playBtn.disabled ||
+          playBtn.getAttribute("aria-disabled") === "true" || !isSpotifyPlaying(playBtn)) {
+        return { ok: false };
+      }
+      playBtn.click();
+      return { ok: true };
+    }
     if (action === "resumeSpotify") {
       // After a discarded tab reloads, wait for the actual transport control.
       // Never send a blind toggle that could pause an already resumed song.
@@ -1276,6 +1287,12 @@ function omniSetTabVolume(mode, targetLevel, durationMs) {
       stopActiveFade();
       return { ok: true, skipped: true };
     }
+    const cur = readVolume();
+    if (cur === null || cur <= 0.005) {
+      stopActiveFade();
+      window.__omniSavedVolume = undefined;
+      return { ok: true, skipped: true };
+    }
     const saved = window.__omniSavedVolume;
     return fadeTo(saved, durationMs || 600, "up", () => { window.__omniSavedVolume = undefined; });
   }
@@ -1286,8 +1303,21 @@ function omniSetTabVolume(mode, targetLevel, durationMs) {
     if (ok) {
       stopActiveFade();
       window.__omniSavedVolume = undefined;
+      window.__omniMemoryApplied = true;
     }
     return { ok };
+  }
+
+  if (mode === "applySaved") {
+    if (typeof window.__omniSavedVolume === "number" || window.__omniMemoryApplied) {
+      return { ok: true, skipped: true };
+    }
+    const cur = readVolume();
+    const target = Math.max(0, Math.min(1, Number(targetLevel)));
+    if (cur === null || !Number.isFinite(target)) return { ok: false };
+    window.__omniMemoryApplied = true;
+    if (Math.abs(cur - target) < 0.02) return { ok: true, skipped: true };
+    return { ok: writeVolume(target) };
   }
 
   if (mode === "set") {

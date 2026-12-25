@@ -16,6 +16,9 @@ module.exports = async function dashboardTest({ ctx, w, music, popup, url }) {
   for (const key of ["skip", "seek", "meter", "voice", "mixer", "boost", "bass"]) await toggle(key);
   await openSettings();
   await q(".volume-row input").waitFor();
+  // The extension page itself is not an eligible audio source.
+  assert(await q("#audio-tools").isHidden());
+  await music.bringToFront();
   await popup.reload();
   await ready();
   assert(await q(".progress-wrap").first().isHidden());

@@ -12,9 +12,11 @@ const dashboard = (() => {
     voice: false,
     boost: false,
     bass: false,
+    mono: false,
   };
   const storageKey = "dashboard";
   let prefs = { ...defaults };
+  let autoPrefs = { ...(typeof OMNI_DEFAULT_PREFS === "object" ? OMNI_DEFAULT_PREFS : {}) };
   let audio = {};
   // Some browsers host extension popups in a separate window. Bind controls
   // to the foreground browser tab, never to the popup or a background card.
@@ -23,10 +25,17 @@ const dashboard = (() => {
     .then((win) => chrome.tabs.query({ windowId: win.id, active: true }))
     .then(([tab]) => (tab && /^https?:/.test(tab.url) ? tab : null))
     .catch(() => null);
+  function isEligibleAudioTab(tab) {
+    if (!tab || !/^https?:/.test(tab.url)) return false;
+    const site = typeof getSiteKind === "function" ? getSiteKind(tab.url) : "web";
+    return site === "spotify" || site === "youtube" || site === "ytmusic" || Boolean(tab.audible);
+  }
+  let sourceEligible = false;
   let sourceName = "Current tab";
   source.then((tab) => {
+    sourceEligible = isEligibleAudioTab(tab);
     sourceName = tab ? new URL(tab.url).hostname : "No web tab selected";
-    if (!audio.tabId) $("#audio-source").textContent = sourceName;
+    if (!audio.tabId) draw();
   });
   let timer;
   let busy = false;
@@ -92,6 +101,10 @@ const dashboard = (() => {
       output.value = input.value + "%";
       let pending;
       let writing = false;
+      let lastSaved;
+      const host = (() => {
+        try { return new URL(item.url).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; }
+      })();
       input.oninput = async () => {
         output.value = input.value + "%";
         pending = Number(input.value) / 100;
@@ -102,8 +115,14 @@ const dashboard = (() => {
           pending = undefined;
           const result = await apply("mix", level);
           if (!result?.ok) output.value = "Failed";
+          else lastSaved = level;
         }
         writing = false;
+        if (host && Number.isFinite(lastSaved) && typeof OMNI_SITE_VOLUMES_KEY === "string") {
+          const data = await chrome.storage.local.get(OMNI_SITE_VOLUMES_KEY).catch(() => ({}));
+          const map = { ...(data[OMNI_SITE_VOLUMES_KEY] || {}), [host]: lastSaved };
+          chrome.storage.local.set({ [OMNI_SITE_VOLUMES_KEY]: map }).catch(() => {});
+        }
       };
     }
     load();
@@ -141,24 +160,26 @@ const dashboard = (() => {
     note.textContent =
       value > 200
         ? "High gain. Lower your device volume first."
-        : audio.voice || audio.bass || value !== 100
-          ? "Stays on for this tab until stopped or reloaded."
+        : audio.voice || audio.bass || audio.mono || value !== 100
+          ? "Tab audio capture is active. Stop capture to remove its sharing banner."
           : audio.meter
-            ? "Meter stops when the popup closes."
-            : prefs.boost
-              ? "Start low. Above 100% amplifies tab audio."
-              : "Processes tab audio locally. No recording.";
+            ? "Audio capture stops when the meter closes."
+            : "These effects capture tab audio. For volume without sharing, use Audio Mixer.";
   }
   function draw() {
     const running = !!audio.tabId;
     customize.disabled = busy;
     $("#stop-audio").disabled = busy;
     for (const field of settings.querySelectorAll("fieldset,button")) field.disabled = busy;
-    $("#audio-tools").hidden = !(prefs.voice || prefs.bass || prefs.boost || prefs.meter || running);
+    const wantsTools = prefs.voice || prefs.bass || prefs.boost || prefs.meter || prefs.mono;
+    $("#mixer-only").disabled = busy || (!running && prefs.mixer && !wantsTools);
+    $("#mixer-only").textContent = !running && prefs.mixer && !wantsTools ? "Mixer only active" : "Use mixer only";
+    $("#audio-tools").hidden = !(running || (wantsTools && sourceEligible));
     $("#boost-row").hidden = !prefs.boost;
-    $("#tone-row").hidden = !(prefs.voice || prefs.bass);
+    $("#tone-row").hidden = !(prefs.voice || prefs.bass || prefs.mono);
     $("#voice").hidden = !prefs.voice;
     $("#bass").hidden = !prefs.bass;
+    $("#mono").hidden = !prefs.mono;
     $("#neutral").setAttribute("aria-pressed", String(!audio.voice && !audio.bass));
     $("#neutral").disabled = busy;
     $("#meter-row").hidden = !prefs.meter;
@@ -167,7 +188,7 @@ const dashboard = (() => {
     $("#stop-audio").hidden = !running;
     $("#meter").textContent = audio.meter ? "Pause meter" : "Analyze";
 
-    for (const key of ["meter", "voice", "bass"]) {
+    for (const key of ["meter", "voice", "bass", "mono"]) {
       $("#" + key).setAttribute("aria-pressed", String(!!audio[key]));
       $("#" + key).disabled = busy;
     }
@@ -195,7 +216,8 @@ const dashboard = (() => {
               audio.meter &&
               state.voice === audio.voice &&
               state.volume === audio.volume &&
-              state.bass === audio.bass
+              state.bass === audio.bass &&
+              state.mono === audio.mono
             ) {
               audio = state;
               drawLevel();
@@ -221,10 +243,11 @@ const dashboard = (() => {
       meter: !!audio.meter,
       voice: !!audio.voice,
       bass: !!audio.bass,
+      mono: !!audio.mono,
       volume: audio.volume ?? 100,
       ...patch,
     };
-    if (!audio.tabId && !flags.meter && !flags.voice && !flags.bass && flags.volume === 100) {
+    if (!audio.tabId && !flags.meter && !flags.voice && !flags.bass && !flags.mono && flags.volume === 100) {
       showVolume(100);
       return;
     }
@@ -267,13 +290,19 @@ const dashboard = (() => {
   $("#meter").onclick = () => change({ meter: !audio.meter });
   $("#voice").onclick = () => change({ voice: !audio.voice, bass: false });
   $("#bass").onclick = () => change({ bass: !audio.bass, voice: false });
+  $("#mono").onclick = () => change({ mono: !audio.mono });
   $("#neutral").onclick = () => change({ bass: false, voice: false });
-  $("#stop-audio").onclick = () => change({ meter: false, voice: false, bass: false, volume: 100 });
+  $("#stop-audio").onclick = () => change({ meter: false, voice: false, bass: false, mono: false, volume: 100 });
   slider.oninput = () => change({ volume: slider.valueAsNumber });
   $("#reset-volume").onclick = slider.ondblclick = () => change({ volume: 100 });
 
   function render() {
-    for (const input of settings.querySelectorAll("input")) input.checked = !!prefs[input.name];
+    for (const input of settings.querySelectorAll("input[name]")) input.checked = !!prefs[input.name];
+    for (const el of settings.querySelectorAll("[data-auto]")) {
+      const k = el.dataset.auto;
+      if (el.type === "checkbox") el.checked = !!autoPrefs[k];
+      else el.value = String(autoPrefs[k] ?? 0);
+    }
     app.classList.toggle("no-skip", !prefs.skip);
     app.classList.toggle("no-seek", !prefs.seek);
     for (const card of document.querySelectorAll(".card")) {
@@ -288,6 +317,7 @@ const dashboard = (() => {
     if (
       (audio.voice && !prefs.voice) ||
       (audio.bass && !prefs.bass) ||
+      (audio.mono && !prefs.mono) ||
       (audio.meter && !prefs.meter) ||
       (audio.volume !== undefined && audio.volume !== 100 && !prefs.boost)
     ) {
@@ -295,6 +325,7 @@ const dashboard = (() => {
         meter: !!audio.meter && prefs.meter,
         voice: !!audio.voice && prefs.voice,
         bass: !!audio.bass && prefs.bass,
+        mono: !!audio.mono && prefs.mono,
         volume: prefs.boost ? (audio.volume ?? 100) : 100,
       });
     }
@@ -303,20 +334,47 @@ const dashboard = (() => {
       $("#dash-error").textContent = "Could not save settings.";
     });
   }
-  settings.onchange = (e) => save({ ...prefs, [e.target.name]: e.target.checked });
-  $("#defaults").onclick = () => save({ ...defaults });
+  settings.onchange = async (e) => {
+    const autoKey = e.target.dataset?.auto;
+    if (autoKey) {
+      const val = e.target.type === "checkbox" ? e.target.checked : Number(e.target.value);
+      autoPrefs = { ...autoPrefs, [autoKey]: val };
+      await chrome.storage.local.set({ [OMNI_PREFS_KEY]: autoPrefs }).catch(() => {
+        $("#dash-error").textContent = "Could not save automation settings.";
+      });
+      return;
+    }
+    if (e.target.name) save({ ...prefs, [e.target.name]: e.target.checked });
+  };
+  // Use the existing settings path to release the stream and persist the layout.
+  $("#mixer-only").onclick = () =>
+    save({ ...prefs, mixer: true, boost: false, meter: false, voice: false, bass: false, mono: false });
+  $("#defaults").onclick = async () => {
+    if (typeof OMNI_DEFAULT_PREFS === "object") {
+      autoPrefs = { ...OMNI_DEFAULT_PREFS };
+      await chrome.storage.local.set({ [OMNI_PREFS_KEY]: autoPrefs }).catch(() => {});
+    }
+    if (typeof OMNI_SITE_VOLUMES_KEY === "string") {
+      await chrome.storage.local.remove(OMNI_SITE_VOLUMES_KEY).catch(() => {});
+    }
+    await save({ ...defaults });
+  };
   window.addEventListener("pagehide", () => {
     if (audio.meter) send("hideMeter").catch(() => {});
   });
   customize.disabled = true;
+  const loadKeys = typeof OMNI_PREFS_KEY === "string" ? [storageKey, OMNI_PREFS_KEY] : [storageKey];
   chrome.storage.local
-    .get(storageKey)
+    .get(loadKeys)
     .then(async (result) => {
       const saved = result[storageKey] || {};
-      // Existing audio preview users get the matching controls. New installs stay minimal.
-      prefs = { ...defaults, boost: !!saved.mixer, bass: !!saved.voice, ...saved };
-      if (prefs.meter || prefs.voice || prefs.bass || prefs.boost)
-        audio = (await send("state").catch(() => null)) || {};
+      if (typeof OMNI_PREFS_KEY === "string" && result[OMNI_PREFS_KEY]) {
+        autoPrefs = { ...autoPrefs, ...result[OMNI_PREFS_KEY] };
+      }
+      // A mixer preference must never implicitly enable a capture control.
+      prefs = { ...defaults, ...saved };
+      // Query existing sessions even if another popup just hid the controls.
+      audio = (await send("state").catch(() => null)) || {};
       render();
       refresh();
     })

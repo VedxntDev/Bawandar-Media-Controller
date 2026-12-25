@@ -13,6 +13,7 @@ let pausedByBatch = [];      // tabIds paused via "Pause All" or Solo
 let dismissedIds = new Set();// Manually dismissed tabs (re-appear if played again)
 let lastPlayedTabId = null;  // Most recently played/toggled tab for Option+P
 let lastActiveAt = {};       // tabId -> timestamp (ms) for smart TTL & LRU cap
+let autoStatusByTab = {};    // tabId -> "Paused for Shorts" / "Ducked 18%" / etc.
 let activeDrag = null;       // { tabId, ratio }
 let hasInitialTabsCheck = false;
 
@@ -465,8 +466,11 @@ function patchCard(item) {
     titleBtn.title = `${item.title} — Click to jump to tab`;
   }
   const subEl = card.querySelector(".subtitle");
-  if (subEl.textContent !== item.subtitle) {
-    subEl.textContent = item.subtitle;
+  const autoReason = autoStatusByTab[String(item.tabId)] || "";
+  card.classList.toggle("is-auto", Boolean(autoReason && !item.needsWake));
+  const nextSub = autoReason ? `${item.subtitle} · ${autoReason}` : item.subtitle;
+  if (subEl.textContent !== nextSub) {
+    subEl.textContent = nextSub;
   }
 
   // Muted indicator & hover action label
@@ -810,12 +814,17 @@ async function init() {
       OMNI_DISMISSED_KEY,
       OMNI_LAST_KEY,
       OMNI_ACTIVITY_KEY,
+      OMNI_AUTO_STATUS_KEY,
     ])
     .catch(() => ({}));
   const tabsPromise = chrome.tabs.query({}).catch(() => []);
 
   // PHASE 1: Instant paint from pre-warmed session cache (~3-15ms), dropping expired cards
   const stored = await storagePromise;
+  autoStatusByTab =
+    stored[OMNI_AUTO_STATUS_KEY] && typeof stored[OMNI_AUTO_STATUS_KEY] === "object"
+      ? stored[OMNI_AUTO_STATUS_KEY]
+      : {};
   const now = Date.now();
   const initialPruned = pruneExpiredFromMaps({
     cache: stored[OMNI_CACHE_KEY] || {},
@@ -933,5 +942,22 @@ async function init() {
   persistCache();
   updateBadgeQuick();
 }
+
+chrome.storage?.session?.onChanged?.addListener((changes) => {
+  if (!changes[OMNI_AUTO_STATUS_KEY]) return;
+  autoStatusByTab = changes[OMNI_AUTO_STATUS_KEY].newValue || {};
+  for (const item of itemsById.values()) patchCard(item);
+});
+
+chrome.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
+  if (!("audible" in changeInfo || "mutedInfo" in changeInfo || "title" in changeInfo || "url" in changeInfo)) return;
+  if (itemsById.has(tabId) || (tab?.audible && !tab.mutedInfo?.muted)) {
+    refreshSingleTab(tabId);
+  }
+});
+
+chrome.tabs?.onRemoved?.addListener((tabId) => {
+  if (itemsById.has(tabId)) removeItem(tabId);
+});
 
 init();
