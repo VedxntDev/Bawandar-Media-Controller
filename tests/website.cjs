@@ -17,10 +17,10 @@ async function checkChangelog(page, home) {
   await q("#theme").click();
   await page.evaluate(() => document.fonts.ready);
   const releases = await q(".entries article").evaluateAll((nodes) => nodes.map((node) => node.id));
-  assert.equal(releases[0], "dashboard-preview-3");
+  assert.equal(releases[0], "v1.3.1");
   // Check the published ZIP independently of the next extension build.
   const stable = await q(".release-index a").filter({ hasText: "Stable" }).getAttribute("href");
-  assert.equal(stable, "#" + releases[1]);
+  assert.equal(stable, "#v1.2.1");
   const [preview] = await Promise.all([page.waitForEvent("download"), q(".preview-download").click()]);
   assert.equal(preview.suggestedFilename(), "bawandar-dashboard-preview-3.zip");
   assert.equal(await preview.failure(), null);
@@ -70,8 +70,8 @@ async function checkChangelog(page, home) {
   await page.waitForFunction(
     () => document.querySelector(".release-index [aria-current]")?.hash === "#v1.2.0",
   );
-  await q('.release-index a[href="#dashboard-preview-3"]').click();
-  await page.waitForURL(blog + "#dashboard-preview-3");
+  await q('.release-index a[href="#v1.3.1"]').click();
+  await page.waitForURL(blog + "#v1.3.1");
   assert(
     await q("article h2")
       .first()
