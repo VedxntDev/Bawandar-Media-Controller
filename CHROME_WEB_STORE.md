@@ -1,11 +1,11 @@
-# Chrome Web Store Submission Packet — Bawandar v1.3.1
+# Chrome Web Store Submission Packet — Bawandar v1.3.2
 
 Prepared for the next update. Leave the pending submission unchanged until review is complete.
 
 ---
 
 ## 1. Upload Package
-- **ZIP file:** `/Users/vedantbaghel/Projects/bawandar-cws-v1.3.1.zip`
+- **ZIP file:** `/Users/vedantbaghel/Projects/bawandar-cws-v1.3.2.zip`
 - **Contains only runtime files** (`manifest.json` at ZIP root, `adapters.js`, `background.js`, `audio.html`, `audio.js`, `dashboard.js`, `popup.html`, `popup.css`, `popup.js`, `icons/icon{16,32,48,128}.png`). No `.git`, `.DS_Store`, `README.md`, or dev files.
 
 ---
