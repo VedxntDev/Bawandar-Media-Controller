@@ -1,18 +1,18 @@
-# Chrome Web Store Submission Packet — Bawandar v1.3.0
+# Chrome Web Store Submission Packet — Bawandar v1.3.1
 
 Prepared for the next update. Leave the pending submission unchanged until review is complete.
 
 ---
 
 ## 1. Upload Package
-- **ZIP file:** `/Users/vedantbaghel/Projects/bawandar-cws-v1.3.0.zip`
+- **ZIP file:** `/Users/vedantbaghel/Projects/bawandar-cws-v1.3.1.zip`
 - **Contains only runtime files** (`manifest.json` at ZIP root, `adapters.js`, `background.js`, `audio.html`, `audio.js`, `dashboard.js`, `popup.html`, `popup.css`, `popup.js`, `icons/icon{16,32,48,128}.png`). No `.git`, `.DS_Store`, `README.md`, or dev files.
 
 ---
 
 ## 2. Store Listing Tab
 
-- **Name:** `Bawandar` *(8/45 chars)*
+- **Name:** `Bawandar - Volume Booster & Media Controller` *(44/45 chars)*
 - **Summary:** `Control music and videos across tabs with automatic fades, up to 600% tab volume, Bass Boost and Voice Clarity.`
 - **Category:** `Productivity` (or `Tools`)
 - **Language:** `English`
